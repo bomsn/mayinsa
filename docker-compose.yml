@@ -1,0 +1,154 @@
+# Local-first, prod-identical. `docker compose up` brings the whole stack online:
+# Postgres (pgvector-capable image) + the API/MCP server. The same compose deploys
+# to a server with env swaps. Redis is optional and off by default.
+#
+# The bundled Postgres's role, database, password and volume come from DB_USER,
+# DB_NAME, DB_PASSWORD and DB_VOLUME (default mayinsa). They name existing state:
+# deploy.sh pins a server's current ones in .env, because a volume or role under a new
+# name is a new, EMPTY database, never a renamed one.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=${PG_SHARED_BUFFERS:-256MB}"
+      - "-c"
+      - "work_mem=${PG_WORK_MEM:-8MB}"
+      - "-c"
+      - "effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-768MB}"
+      - "-c"
+      - "max_connections=${PG_MAX_CONNECTIONS:-100}"
+    environment:
+      POSTGRES_USER: ${DB_USER:-mayinsa}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-mayinsa}
+      POSTGRES_DB: ${DB_NAME:-mayinsa}
+    ports:
+      # Loopback only — never expose Postgres publicly. Local tooling/migrations
+      # reach it at 127.0.0.1:5433; the app reaches it over the compose network.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Without this the DB is the ONE service that never comes back: if the kernel OOM-kills
+    # Postgres (this box is memory-tight and shared), it stays dead while `app` restart-loops
+    # forever on "failed to resolve host 'db'" — a total outage until someone notices by hand.
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 96M
+
+  app:
+    build:
+      context: .
+      args:
+        WITH_EMBEDDINGS: "0"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    # Load the whole .env into the container so ANY setting (incl. new ones) reaches the
+    # app without enumerating each below. The explicit `environment:` overrides win over
+    # these (they set the compose-network defaults).
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Prod-critical values come from the host .env via ${VAR} substitution, with
+      # local-dev defaults. On the server, .env sets DOMAIN + API_TOKEN, so the
+      # fail-closed boot guard engages (a hardcoded localhost would silently disable it).
+      # The bundled Postgres's defaults; with DB_USER/DB_NAME/DB_PASSWORD set, set this too.
+      DATABASE_URL: ${DATABASE_URL:-postgresql://mayinsa:mayinsa@db:5432/mayinsa}
+      HOST: 0.0.0.0
+      PORT: "8080"
+      DOMAIN: ${DOMAIN:-localhost}
+      API_TOKEN: ${API_TOKEN:-}
+      RELEVANCE_BACKEND: ${RELEVANCE_BACKEND:-pg_text}
+      EMBEDDINGS: ${EMBEDDINGS:-off}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-120}
+      IP_RATE_LIMIT_PER_MIN: ${IP_RATE_LIMIT_PER_MIN:-60}
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-1}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      ALLOW_HARD_DELETE: ${ALLOW_HARD_DELETE:-true}
+    ports:
+      # Loopback only — nginx (public) proxies to it. Never bind 0.0.0.0 on a server.
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "${APP_CPUS:-1.0}"
+          memory: ${APP_MEMORY:-512M}
+
+  # Ages superseded/forgotten rows out of the active tier (daily). Lightweight.
+  compactor:
+    build:
+      context: .
+      args:
+        WITH_EMBEDDINGS: "0"
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://mayinsa:mayinsa@db:5432/mayinsa}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+    command: ["compactor"]
+    # The shared Dockerfile bakes in an HTTP HEALTHCHECK (curl :8080/health) for the app.
+    # This worker serves no HTTP, so that check can NEVER pass and the container sits
+    # "unhealthy" forever — a permanently-false signal that masks real alerts. Disable it;
+    # liveness here is the process itself, already covered by `restart: unless-stopped`.
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+
+  # Optional: enable embeddings by building with WITH_EMBEDDINGS=1, setting
+  # EMBEDDINGS=on + RELEVANCE_BACKEND=pgvector, and uncommenting this worker.
+  # embed-worker:
+  #   build:
+  #     context: .
+  #     args:
+  #       WITH_EMBEDDINGS: "1"
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #   environment:
+  #     DATABASE_URL: ${DATABASE_URL:-postgresql://mayinsa:mayinsa@db:5432/mayinsa}
+  #     EMBEDDINGS: "on"
+  #     RELEVANCE_BACKEND: pgvector
+  #   command: ["embed-worker"]
+
+volumes:
+  pgdata:
+    name: ${DB_VOLUME:-mayinsa_pgdata}

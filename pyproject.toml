@@ -1,0 +1,87 @@
+[build-system]
+# 1.27: the SPDX `license` expression and `license-files` (PEP 639).
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mayinsa"
+version = "0.2.0"
+description = "Push-first, deterministic memory service for AI agents (MCP + HTTP + CLI over one core)"
+readme = "README.md"
+requires-python = ">=3.11"
+# Functional Source License 1.1 with the Apache-2.0 future license: source-available,
+# not OSI open source; each version becomes Apache-2.0 two years after its release
+# (tests/unit/test_license.py holds LICENSE to the published text).
+license = "FSL-1.1-ALv2"
+license-files = ["LICENSE"]
+# The developer; the copyright holder and licensor is named in LICENSE.
+authors = [{ name = "bomsn" }]
+# The core: the memory service on a local SQLite file, over stdio MCP and the CLI. No
+# model SDK, no database driver, none of the server's stack (the MCP SDK brings its
+# own starlette and uvicorn); every package the core imports is named here
+# (tests/unit/test_dependencies.py).
+dependencies = [
+    "mcp>=2.3,<3",
+    "pydantic>=2.11,<3",
+    "typer>=0.12",
+    "anyio>=4.9",
+]
+
+[project.optional-dependencies]
+# A Postgres store (a team's, or the hosted server's).
+postgres = [
+    "psycopg[binary]>=3.1",
+]
+# The hosted server: HTTP API + streamable MCP, the dashboard, accounts, OAuth, rate
+# limits. Its state lives in Postgres, so it brings that extra too.
+server = [
+    "mayinsa[postgres]",
+    "fastapi>=0.110",
+    # FastAPI's Form() (dashboard sign-in, OAuth consent) needs it; plain fastapi doesn't
+    # bring it, and it must not depend on the MCP SDK happening to.
+    "python-multipart>=0.0.9",
+    "uvicorn[standard]>=0.31",
+    "redis>=5.0",
+    "pyjwt>=2.8",
+    "bcrypt>=4.1",
+]
+# Opt-in semantic layer on Postgres. The core carries NO ML dependency (the whole
+# point: the deterministic core never needs torch). Enable with EMBEDDINGS=on.
+pgvector = [
+    "mayinsa[postgres]",
+    # vectors travel as text ('[...]'::vector), so no Python adapter package is needed
+    "sentence-transformers>=2.7",
+]
+dev = [
+    "mayinsa[server]",
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.5",
+    "httpx>=0.27",
+]
+
+[project.scripts]
+mayinsa = "mayinsa.interfaces.cli:app"
+mayinsa-migrate = "mayinsa.migrate:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mayinsa"]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/site",
+    "/deploy",
+    "/nginx",
+    "/docs/brand",
+    "/backups",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src"]

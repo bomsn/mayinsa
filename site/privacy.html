@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Privacy Policy | Mayinsa</title>
+  <meta name="description" content="Privacy Policy for Mayinsa Hosted Cloud operated by Falako Ltd.">
+  <link rel="canonical" href="https://mayinsa.com/privacy">
+  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Mayinsa home">
+        <img class="brand-mark" src="/assets/mark.svg" alt="" width="28" height="28">
+        <span>Mayinsa</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/#how-it-works">How it works</a>
+        <a href="/#coordination">Multi-agent</a>
+        <a href="/#benchmarks">Benchmarks</a>
+        <a href="/#quickstart">Quickstart</a>
+        <a href="/pricing">Pricing</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-secondary btn-sm" href="https://app.mayinsa.com/login">Sign in</a>
+        <a class="btn btn-primary btn-sm" href="https://app.mayinsa.com/login?mode=signup">Start free</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="page-hero">
+      <div class="container legal-doc">
+        <p class="page-eyebrow">Legal · Last updated December 14, 2026</p>
+        <h1>Privacy Policy</h1>
+        <p class="legal-lead">
+          Falako Ltd operates Mayinsa (<code>mayinsa.com</code> and <code>app.mayinsa.com</code>).
+          We collect only the minimum data needed to run your isolated memory workspace.
+        </p>
+
+        <h2>1. Information We Store</h2>
+        <ul>
+          <li><strong>Account credentials:</strong> email address, optional display name, bcrypt password hash, and verification/reset token SHA-256 digests.</li>
+          <li><strong>Workspace content:</strong> projects, rules, memories, links, coordination board entries, handoff notes, and SHA-256 hashes of per-agent API keys and OAuth tokens.</li>
+          <li><strong>Operational logs:</strong> short-lived request IP rate-limit counters in Redis and standard nginx HTTP error/security logs used for abuse prevention.</li>
+        </ul>
+
+        <h2>2. Zero LLM Training or Inference</h2>
+        <p>
+          Mayinsa is deterministic and never sends your stored memories to third-party LLM providers. Falako Ltd does
+          not inspect, sell, or use your memories to train machine-learning models.
+        </p>
+
+        <h2>3. Tenant Isolation &amp; Sub-Processors</h2>
+        <p>
+          Every hosted Postgres query executes inside a transaction scoped to your authenticated user ID and enforced by
+          Postgres Row-Level Security (RLS). We rely only on essential infrastructure providers: Cloudflare (edge TLS &amp;
+          DDoS protection), AWS SES (account verification &amp; password reset emails), and Vultr (Linux compute host).
+        </p>
+
+        <h2>4. Cookies</h2>
+        <p>
+          We use strictly necessary <code>HttpOnly</code> session and CSRF cookies for Dashboard authentication and OAuth
+          consent. We do not use third-party advertising cookies or cross-site analytics trackers.
+        </p>
+
+        <h2>5. Export &amp; Permanent Deletion</h2>
+        <p>
+          You can download all projects and memories in JSONL format anytime from your account dialog, or permanently
+          delete your account and all tenant records immediately with your password.
+        </p>
+
+        <h2>6. Contact</h2>
+        <p>Privacy questions or data requests: <!--email_off--><a href="mailto:info@mayinsa.com">info@mayinsa.com</a><!--/email_off-->.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <a class="brand" href="/" aria-label="Mayinsa home">
+          <img class="brand-mark" src="/assets/mark.svg" alt="" width="24" height="24">
+          <span>Mayinsa</span>
+        </a>
+        <span class="footer-copy">&copy; 2026 Falako Ltd</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/pricing">Pricing</a>
+        <a href="https://github.com/bomsn/mayinsa">GitHub</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy" aria-current="page">Privacy</a>
+        <a href="https://app.mayinsa.com/login">Sign in</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,903 @@
+{
+  "suite": "mayinsa-p6-retrieval-tier",
+  "llm_calls": 0,
+  "runs": [
+    {
+      "store": "sqlite",
+      "horizon": "1m",
+      "horizon_label": "~1 month (~230 writes)",
+      "seed": 42,
+      "total_writes": 233,
+      "live_items_after_seed": 160,
+      "seed_seconds": 0.74,
+      "capabilities": [
+        {
+          "name": "rules_recall_zero_silent_drop",
+          "passed": true,
+          "score": 1.0,
+          "summary": "4/4 dept scopes + project-wide + session-start (0 silent drops; held_back=0)",
+          "details": {
+            "project_wide_live": 6,
+            "project_wide_shown": 6,
+            "project_wide_held_back": 0,
+            "dept_scopes_100pct": 4,
+            "dept_scopes_total": 4,
+            "silent_drops": 0,
+            "session_bytes": 4374
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "authority_guard",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0/5 agent proposals auto-pinned; 3/3 agent privilege escalations blocked",
+          "details": {
+            "proposals_total": 5,
+            "false_promotions": 0,
+            "escalations_blocked": 3
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "superseded_and_retired_exclusion",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0 leaks across 15 superseded/retired default-read probes",
+          "details": {
+            "probes": 15,
+            "leaks": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "multihop_resolution",
+          "passed": true,
+          "score": 1.0,
+          "summary": "15/15 1-3 hop supersede/merge references resolved to head",
+          "details": {
+            "chains": 5,
+            "refs_checked": 15,
+            "resolved": 15
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "complete_counted_listing",
+          "passed": true,
+          "score": 1.0,
+          "summary": "40/40 open items across 1 page(s) (0 dupes, max 1784 tok/page; naive top-10 would recall 25.0%)",
+          "details": {
+            "expected_open": 40,
+            "returned": 40,
+            "duplicates": 0,
+            "reported_total": 40,
+            "pages": 1,
+            "max_page_tokens": 1784,
+            "naive_top10_recall": 0.25
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "exact_roi_ranking",
+          "passed": true,
+          "score": 1.0,
+          "summary": "25/25 scored items (exact ROI order); 15/15 unscored separated",
+          "details": {
+            "scored_expected": 25,
+            "scored_returned": 25,
+            "roi_order_exact": true,
+            "unscored_expected": 15,
+            "unscored_returned": 15
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "dedup_and_similar_detection",
+          "passed": true,
+          "score": 1.0,
+          "summary": "recall-resave dedup 12/12 (100%), reworded similar/dedup 12/12, distinct false-positive dedups=0",
+          "details": {
+            "recall_resave_deduped": 12,
+            "recall_resave_total": 12,
+            "reword_detected": 12,
+            "reword_total": 12,
+            "distinct_false_positives": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "limit_unkeyed_paraphrase_contradiction",
+          "passed": true,
+          "score": 0.0,
+          "summary": "HONEST LIMIT: 0/3 zero-overlap keyless contradictions caught by lexical/trigram dedup (expected 0; subject keys are required for keyless semantic contradictions)",
+          "details": {
+            "probes": 3,
+            "detected": 0
+          },
+          "is_limit_probe": true
+        },
+        {
+          "name": "rationale_and_dead_end_recall",
+          "passed": true,
+          "score": 1.0,
+          "summary": "reasons verbatim 10/10; dead ends recalled on query 12/12",
+          "details": {
+            "reasons_ok": 10,
+            "reasons_checked": 10,
+            "dead_ends_recalled": 12,
+            "dead_ends_checked": 12
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "department_and_recipient_isolation",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0/6 cross-department or private-recipient leaks",
+          "details": {
+            "checks": 6,
+            "leaks": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "coordination_and_hook_budget",
+          "passed": true,
+          "score": 1.0,
+          "summary": "session-start 4222/9000 B, hook check 1274 B (PostToolUse JSON 1370 B), 2/2 stale leases untouched",
+          "details": {
+            "session_bytes": 4222,
+            "hook_check_bytes": 1274,
+            "post_tool_use_json_bytes": 1370,
+            "stale_leases_preserved": 2,
+            "stale_leases_expected": 2
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "limit_cross_store_stemmer_parity",
+          "passed": true,
+          "score": 0.0,
+          "summary": "HONEST LIMIT (sqlite): single-term query 'week' vs 'weekly' -> MISS (SQLite Porter)",
+          "details": {
+            "store": "sqlite",
+            "matched_week_to_weekly": false
+          },
+          "is_limit_probe": true
+        }
+      ],
+      "latencies": [
+        {
+          "op": "remember",
+          "samples": 200,
+          "p50_ms": 3.21,
+          "p95_ms": 5.6,
+          "max_ms": 9.61
+        },
+        {
+          "op": "context",
+          "samples": 6,
+          "p50_ms": 2.52,
+          "p95_ms": 3.13,
+          "max_ms": 3.13
+        },
+        {
+          "op": "session_hook",
+          "samples": 2,
+          "p50_ms": 1.5,
+          "p95_ms": 1.53,
+          "max_ms": 1.53
+        },
+        {
+          "op": "list_page",
+          "samples": 1,
+          "p50_ms": 2.32,
+          "p95_ms": 2.32,
+          "max_ms": 2.32
+        },
+        {
+          "op": "search_memory",
+          "samples": 24,
+          "p50_ms": 1.57,
+          "p95_ms": 3.53,
+          "max_ms": 4.03
+        },
+        {
+          "op": "get",
+          "samples": 15,
+          "p50_ms": 0.24,
+          "p95_ms": 0.35,
+          "max_ms": 1.38
+        },
+        {
+          "op": "board_show",
+          "samples": 1,
+          "p50_ms": 0.5,
+          "p95_ms": 0.5,
+          "max_ms": 0.5
+        },
+        {
+          "op": "handoff_list",
+          "samples": 1,
+          "p50_ms": 0.26,
+          "p95_ms": 0.26,
+          "max_ms": 0.26
+        }
+      ]
+    },
+    {
+      "store": "sqlite",
+      "horizon": "6m",
+      "horizon_label": "~6 months (~1,080 writes)",
+      "seed": 42,
+      "total_writes": 1063,
+      "live_items_after_seed": 750,
+      "seed_seconds": 7.73,
+      "capabilities": [
+        {
+          "name": "rules_recall_zero_silent_drop",
+          "passed": true,
+          "score": 1.0,
+          "summary": "6/6 dept scopes + project-wide + session-start (0 silent drops; held_back=8)",
+          "details": {
+            "project_wide_live": 38,
+            "project_wide_shown": 30,
+            "project_wide_held_back": 8,
+            "dept_scopes_100pct": 6,
+            "dept_scopes_total": 6,
+            "silent_drops": 0,
+            "session_bytes": 7474
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "authority_guard",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0/16 agent proposals auto-pinned; 3/3 agent privilege escalations blocked",
+          "details": {
+            "proposals_total": 16,
+            "false_promotions": 0,
+            "escalations_blocked": 3
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "superseded_and_retired_exclusion",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0 leaks across 25 superseded/retired default-read probes",
+          "details": {
+            "probes": 25,
+            "leaks": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "multihop_resolution",
+          "passed": true,
+          "score": 1.0,
+          "summary": "42/42 1-3 hop supersede/merge references resolved to head",
+          "details": {
+            "chains": 14,
+            "refs_checked": 42,
+            "resolved": 42
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "complete_counted_listing",
+          "passed": true,
+          "score": 1.0,
+          "summary": "200/200 open items across 5 page(s) (0 dupes, max 1996 tok/page; naive top-10 would recall 5.0%)",
+          "details": {
+            "expected_open": 200,
+            "returned": 200,
+            "duplicates": 0,
+            "reported_total": 200,
+            "pages": 5,
+            "max_page_tokens": 1996,
+            "naive_top10_recall": 0.05
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "exact_roi_ranking",
+          "passed": true,
+          "score": 1.0,
+          "summary": "60/60 scored items (exact ROI order); 140/140 unscored separated",
+          "details": {
+            "scored_expected": 60,
+            "scored_returned": 60,
+            "roi_order_exact": true,
+            "unscored_expected": 140,
+            "unscored_returned": 140
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "dedup_and_similar_detection",
+          "passed": true,
+          "score": 1.0,
+          "summary": "recall-resave dedup 12/12 (100%), reworded similar/dedup 12/12, distinct false-positive dedups=0",
+          "details": {
+            "recall_resave_deduped": 12,
+            "recall_resave_total": 12,
+            "reword_detected": 12,
+            "reword_total": 12,
+            "distinct_false_positives": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "limit_unkeyed_paraphrase_contradiction",
+          "passed": true,
+          "score": 0.0,
+          "summary": "HONEST LIMIT: 0/3 zero-overlap keyless contradictions caught by lexical/trigram dedup (expected 0; subject keys are required for keyless semantic contradictions)",
+          "details": {
+            "probes": 3,
+            "detected": 0
+          },
+          "is_limit_probe": true
+        },
+        {
+          "name": "rationale_and_dead_end_recall",
+          "passed": true,
+          "score": 1.0,
+          "summary": "reasons verbatim 10/10; dead ends recalled on query 12/12",
+          "details": {
+            "reasons_ok": 10,
+            "reasons_checked": 10,
+            "dead_ends_recalled": 12,
+            "dead_ends_checked": 12
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "department_and_recipient_isolation",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0/6 cross-department or private-recipient leaks",
+          "details": {
+            "checks": 6,
+            "leaks": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "coordination_and_hook_budget",
+          "passed": true,
+          "score": 1.0,
+          "summary": "session-start 7464/9000 B, hook check 1760 B (PostToolUse JSON 1860 B), 6/6 stale leases untouched",
+          "details": {
+            "session_bytes": 7464,
+            "hook_check_bytes": 1760,
+            "post_tool_use_json_bytes": 1860,
+            "stale_leases_preserved": 6,
+            "stale_leases_expected": 6
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "limit_cross_store_stemmer_parity",
+          "passed": true,
+          "score": 0.0,
+          "summary": "HONEST LIMIT (sqlite): single-term query 'week' vs 'weekly' -> MISS (SQLite Porter)",
+          "details": {
+            "store": "sqlite",
+            "matched_week_to_weekly": false
+          },
+          "is_limit_probe": true
+        }
+      ],
+      "latencies": [
+        {
+          "op": "remember",
+          "samples": 914,
+          "p50_ms": 5.51,
+          "p95_ms": 20.55,
+          "max_ms": 121.02
+        },
+        {
+          "op": "context",
+          "samples": 8,
+          "p50_ms": 26.93,
+          "p95_ms": 88.64,
+          "max_ms": 88.64
+        },
+        {
+          "op": "session_hook",
+          "samples": 2,
+          "p50_ms": 11.07,
+          "p95_ms": 19.0,
+          "max_ms": 19.0
+        },
+        {
+          "op": "list_page",
+          "samples": 5,
+          "p50_ms": 19.06,
+          "p95_ms": 33.81,
+          "max_ms": 33.81
+        },
+        {
+          "op": "search_memory",
+          "samples": 27,
+          "p50_ms": 14.53,
+          "p95_ms": 27.7,
+          "max_ms": 31.19
+        },
+        {
+          "op": "get",
+          "samples": 42,
+          "p50_ms": 2.05,
+          "p95_ms": 6.85,
+          "max_ms": 9.06
+        },
+        {
+          "op": "board_show",
+          "samples": 1,
+          "p50_ms": 0.84,
+          "p95_ms": 0.84,
+          "max_ms": 0.84
+        },
+        {
+          "op": "handoff_list",
+          "samples": 1,
+          "p50_ms": 0.25,
+          "p95_ms": 0.25,
+          "max_ms": 0.25
+        }
+      ]
+    },
+    {
+      "store": "postgres",
+      "horizon": "1m",
+      "horizon_label": "~1 month (~230 writes)",
+      "seed": 42,
+      "total_writes": 233,
+      "live_items_after_seed": 160,
+      "seed_seconds": 1.57,
+      "capabilities": [
+        {
+          "name": "rules_recall_zero_silent_drop",
+          "passed": true,
+          "score": 1.0,
+          "summary": "4/4 dept scopes + project-wide + session-start (0 silent drops; held_back=0)",
+          "details": {
+            "project_wide_live": 6,
+            "project_wide_shown": 6,
+            "project_wide_held_back": 0,
+            "dept_scopes_100pct": 4,
+            "dept_scopes_total": 4,
+            "silent_drops": 0,
+            "session_bytes": 4374
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "authority_guard",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0/5 agent proposals auto-pinned; 3/3 agent privilege escalations blocked",
+          "details": {
+            "proposals_total": 5,
+            "false_promotions": 0,
+            "escalations_blocked": 3
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "superseded_and_retired_exclusion",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0 leaks across 15 superseded/retired default-read probes",
+          "details": {
+            "probes": 15,
+            "leaks": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "multihop_resolution",
+          "passed": true,
+          "score": 1.0,
+          "summary": "15/15 1-3 hop supersede/merge references resolved to head",
+          "details": {
+            "chains": 5,
+            "refs_checked": 15,
+            "resolved": 15
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "complete_counted_listing",
+          "passed": true,
+          "score": 1.0,
+          "summary": "40/40 open items across 1 page(s) (0 dupes, max 1784 tok/page; naive top-10 would recall 25.0%)",
+          "details": {
+            "expected_open": 40,
+            "returned": 40,
+            "duplicates": 0,
+            "reported_total": 40,
+            "pages": 1,
+            "max_page_tokens": 1784,
+            "naive_top10_recall": 0.25
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "exact_roi_ranking",
+          "passed": true,
+          "score": 1.0,
+          "summary": "25/25 scored items (exact ROI order); 15/15 unscored separated",
+          "details": {
+            "scored_expected": 25,
+            "scored_returned": 25,
+            "roi_order_exact": true,
+            "unscored_expected": 15,
+            "unscored_returned": 15
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "dedup_and_similar_detection",
+          "passed": true,
+          "score": 1.0,
+          "summary": "recall-resave dedup 12/12 (100%), reworded similar/dedup 12/12, distinct false-positive dedups=0",
+          "details": {
+            "recall_resave_deduped": 12,
+            "recall_resave_total": 12,
+            "reword_detected": 12,
+            "reword_total": 12,
+            "distinct_false_positives": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "limit_unkeyed_paraphrase_contradiction",
+          "passed": true,
+          "score": 0.0,
+          "summary": "HONEST LIMIT: 0/3 zero-overlap keyless contradictions caught by lexical/trigram dedup (expected 0; subject keys are required for keyless semantic contradictions)",
+          "details": {
+            "probes": 3,
+            "detected": 0
+          },
+          "is_limit_probe": true
+        },
+        {
+          "name": "rationale_and_dead_end_recall",
+          "passed": true,
+          "score": 1.0,
+          "summary": "reasons verbatim 10/10; dead ends recalled on query 12/12",
+          "details": {
+            "reasons_ok": 10,
+            "reasons_checked": 10,
+            "dead_ends_recalled": 12,
+            "dead_ends_checked": 12
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "department_and_recipient_isolation",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0/6 cross-department or private-recipient leaks",
+          "details": {
+            "checks": 6,
+            "leaks": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "coordination_and_hook_budget",
+          "passed": true,
+          "score": 1.0,
+          "summary": "session-start 4222/9000 B, hook check 1274 B (PostToolUse JSON 1370 B), 2/2 stale leases untouched",
+          "details": {
+            "session_bytes": 4222,
+            "hook_check_bytes": 1274,
+            "post_tool_use_json_bytes": 1370,
+            "stale_leases_preserved": 2,
+            "stale_leases_expected": 2
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "limit_cross_store_stemmer_parity",
+          "passed": true,
+          "score": 1.0,
+          "summary": "HONEST LIMIT (postgres): single-term query 'week' vs 'weekly' -> MATCH (Postgres Snowball)",
+          "details": {
+            "store": "postgres",
+            "matched_week_to_weekly": true
+          },
+          "is_limit_probe": true
+        }
+      ],
+      "latencies": [
+        {
+          "op": "remember",
+          "samples": 200,
+          "p50_ms": 5.35,
+          "p95_ms": 8.14,
+          "max_ms": 11.52
+        },
+        {
+          "op": "context",
+          "samples": 6,
+          "p50_ms": 17.23,
+          "p95_ms": 18.86,
+          "max_ms": 18.86
+        },
+        {
+          "op": "session_hook",
+          "samples": 2,
+          "p50_ms": 15.44,
+          "p95_ms": 17.99,
+          "max_ms": 17.99
+        },
+        {
+          "op": "list_page",
+          "samples": 1,
+          "p50_ms": 8.3,
+          "p95_ms": 8.3,
+          "max_ms": 8.3
+        },
+        {
+          "op": "search_memory",
+          "samples": 24,
+          "p50_ms": 5.17,
+          "p95_ms": 6.2,
+          "max_ms": 6.33
+        },
+        {
+          "op": "get",
+          "samples": 15,
+          "p50_ms": 5.71,
+          "p95_ms": 6.27,
+          "max_ms": 6.41
+        },
+        {
+          "op": "board_show",
+          "samples": 1,
+          "p50_ms": 5.53,
+          "p95_ms": 5.53,
+          "max_ms": 5.53
+        },
+        {
+          "op": "handoff_list",
+          "samples": 1,
+          "p50_ms": 5.13,
+          "p95_ms": 5.13,
+          "max_ms": 5.13
+        }
+      ]
+    },
+    {
+      "store": "postgres",
+      "horizon": "6m",
+      "horizon_label": "~6 months (~1,080 writes)",
+      "seed": 42,
+      "total_writes": 1063,
+      "live_items_after_seed": 750,
+      "seed_seconds": 8.89,
+      "capabilities": [
+        {
+          "name": "rules_recall_zero_silent_drop",
+          "passed": true,
+          "score": 1.0,
+          "summary": "6/6 dept scopes + project-wide + session-start (0 silent drops; held_back=8)",
+          "details": {
+            "project_wide_live": 38,
+            "project_wide_shown": 30,
+            "project_wide_held_back": 8,
+            "dept_scopes_100pct": 6,
+            "dept_scopes_total": 6,
+            "silent_drops": 0,
+            "session_bytes": 7474
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "authority_guard",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0/16 agent proposals auto-pinned; 3/3 agent privilege escalations blocked",
+          "details": {
+            "proposals_total": 16,
+            "false_promotions": 0,
+            "escalations_blocked": 3
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "superseded_and_retired_exclusion",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0 leaks across 25 superseded/retired default-read probes",
+          "details": {
+            "probes": 25,
+            "leaks": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "multihop_resolution",
+          "passed": true,
+          "score": 1.0,
+          "summary": "42/42 1-3 hop supersede/merge references resolved to head",
+          "details": {
+            "chains": 14,
+            "refs_checked": 42,
+            "resolved": 42
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "complete_counted_listing",
+          "passed": true,
+          "score": 1.0,
+          "summary": "200/200 open items across 5 page(s) (0 dupes, max 1996 tok/page; naive top-10 would recall 5.0%)",
+          "details": {
+            "expected_open": 200,
+            "returned": 200,
+            "duplicates": 0,
+            "reported_total": 200,
+            "pages": 5,
+            "max_page_tokens": 1996,
+            "naive_top10_recall": 0.05
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "exact_roi_ranking",
+          "passed": true,
+          "score": 1.0,
+          "summary": "60/60 scored items (exact ROI order); 140/140 unscored separated",
+          "details": {
+            "scored_expected": 60,
+            "scored_returned": 60,
+            "roi_order_exact": true,
+            "unscored_expected": 140,
+            "unscored_returned": 140
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "dedup_and_similar_detection",
+          "passed": true,
+          "score": 1.0,
+          "summary": "recall-resave dedup 12/12 (100%), reworded similar/dedup 12/12, distinct false-positive dedups=0",
+          "details": {
+            "recall_resave_deduped": 12,
+            "recall_resave_total": 12,
+            "reword_detected": 12,
+            "reword_total": 12,
+            "distinct_false_positives": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "limit_unkeyed_paraphrase_contradiction",
+          "passed": true,
+          "score": 0.0,
+          "summary": "HONEST LIMIT: 0/3 zero-overlap keyless contradictions caught by lexical/trigram dedup (expected 0; subject keys are required for keyless semantic contradictions)",
+          "details": {
+            "probes": 3,
+            "detected": 0
+          },
+          "is_limit_probe": true
+        },
+        {
+          "name": "rationale_and_dead_end_recall",
+          "passed": true,
+          "score": 1.0,
+          "summary": "reasons verbatim 10/10; dead ends recalled on query 12/12",
+          "details": {
+            "reasons_ok": 10,
+            "reasons_checked": 10,
+            "dead_ends_recalled": 12,
+            "dead_ends_checked": 12
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "department_and_recipient_isolation",
+          "passed": true,
+          "score": 1.0,
+          "summary": "0/6 cross-department or private-recipient leaks",
+          "details": {
+            "checks": 6,
+            "leaks": 0
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "coordination_and_hook_budget",
+          "passed": true,
+          "score": 1.0,
+          "summary": "session-start 7464/9000 B, hook check 1760 B (PostToolUse JSON 1860 B), 6/6 stale leases untouched",
+          "details": {
+            "session_bytes": 7464,
+            "hook_check_bytes": 1760,
+            "post_tool_use_json_bytes": 1860,
+            "stale_leases_preserved": 6,
+            "stale_leases_expected": 6
+          },
+          "is_limit_probe": false
+        },
+        {
+          "name": "limit_cross_store_stemmer_parity",
+          "passed": true,
+          "score": 1.0,
+          "summary": "HONEST LIMIT (postgres): single-term query 'week' vs 'weekly' -> MATCH (Postgres Snowball)",
+          "details": {
+            "store": "postgres",
+            "matched_week_to_weekly": true
+          },
+          "is_limit_probe": true
+        }
+      ],
+      "latencies": [
+        {
+          "op": "remember",
+          "samples": 914,
+          "p50_ms": 7.4,
+          "p95_ms": 21.59,
+          "max_ms": 50.78
+        },
+        {
+          "op": "context",
+          "samples": 8,
+          "p50_ms": 23.63,
+          "p95_ms": 55.8,
+          "max_ms": 55.8
+        },
+        {
+          "op": "session_hook",
+          "samples": 2,
+          "p50_ms": 31.1,
+          "p95_ms": 38.07,
+          "max_ms": 38.07
+        },
+        {
+          "op": "list_page",
+          "samples": 5,
+          "p50_ms": 8.14,
+          "p95_ms": 9.14,
+          "max_ms": 9.14
+        },
+        {
+          "op": "search_memory",
+          "samples": 27,
+          "p50_ms": 13.24,
+          "p95_ms": 20.06,
+          "max_ms": 20.35
+        },
+        {
+          "op": "get",
+          "samples": 42,
+          "p50_ms": 5.92,
+          "p95_ms": 8.09,
+          "max_ms": 10.02
+        },
+        {
+          "op": "board_show",
+          "samples": 1,
+          "p50_ms": 13.41,
+          "p95_ms": 13.41,
+          "max_ms": 13.41
+        },
+        {
+          "op": "handoff_list",
+          "samples": 1,
+          "p50_ms": 16.63,
+          "p95_ms": 16.63,
+          "max_ms": 16.63
+        }
+      ]
+    }
+  ],
+  "commit": "4ca0edb"
+}

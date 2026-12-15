@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pricing | Mayinsa Persistent Memory for AI Agents</title>
+  <meta name="description" content="Free Public Beta hosted workspaces with Postgres RLS isolation, or free forever local SQLite and self-hosted Docker deployments.">
+  <link rel="canonical" href="https://mayinsa.com/pricing">
+  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Mayinsa home">
+        <img class="brand-mark" src="/assets/mark.svg" alt="" width="28" height="28">
+        <span>Mayinsa</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/#how-it-works">How it works</a>
+        <a href="/#coordination">Multi-agent</a>
+        <a href="/#benchmarks">Benchmarks</a>
+        <a href="/#quickstart">Quickstart</a>
+        <a href="/pricing" aria-current="page">Pricing</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-secondary btn-sm" href="https://app.mayinsa.com/login">Sign in</a>
+        <a class="btn btn-primary btn-sm" href="https://app.mayinsa.com/login?mode=signup">Start free</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="pricing-title">
+      <div class="container">
+        <p class="page-eyebrow">Public Beta Pricing</p>
+        <h1 id="pricing-title">Start free. Own your memory forever.</h1>
+        <p class="section-lead">
+          Hosted workspaces are free during Public Beta with generous quotas and zero card required.
+          Or run the deterministic core locally on SQLite or your own Postgres server at zero cost.
+        </p>
+
+        <div class="pricing-grid">
+          <article class="pricing-card pricing-card-featured">
+            <div class="pricing-head">
+              <span class="pricing-tier">Hosted Cloud · Free Public Beta</span>
+              <div class="price-tag"><strong>$0</strong><span>/ month</span></div>
+              <p class="pricing-sub">Managed hosting, instant OAuth connectors, and full multi-agent web dashboard.</p>
+            </div>
+            <ul class="pricing-list">
+              <li>Isolated Postgres workspace enforced by Row-Level Security</li>
+              <li>Up to 25 projects and 10,000 live memories</li>
+              <li>Up to 25 hosted per-agent API keys with per-department scoping</li>
+              <li>OAuth 2.1 for ChatGPT &amp; Claude + Bearer MCP for Claude Code &amp; Codex</li>
+              <li>Proposals review, shared agent board, handoff notes &amp; audit trail</li>
+              <li>One-click JSONL export and permanent account deletion</li>
+            </ul>
+            <div class="pricing-cta">
+              <a class="btn btn-primary" href="https://app.mayinsa.com/login?mode=signup">Create free account</a>
+            </div>
+          </article>
+
+          <article class="pricing-card">
+            <div class="pricing-head">
+              <span class="pricing-tier">Local CLI &amp; Self-Hosted</span>
+              <div class="price-tag"><strong>$0</strong><span>forever</span></div>
+              <p class="pricing-sub">Same deterministic core on your laptop or own server under source-available licensing.</p>
+            </div>
+            <ul class="pricing-list">
+              <li>Unlimited projects and memories on local SQLite or self-hosted Postgres</li>
+              <li>One-command local setup: <code>pipx install mayinsa</code></li>
+              <li>Full Docker Compose + nginx + Redis stack with <code>./deploy.sh</code></li>
+              <li>Zero LLM calls in the read/write path ($0.00 inference overhead)</li>
+              <li>Identical schema parity and portable JSONL export across dialects</li>
+              <li>Source-available under FSL-1.1-ALv2 (Falako Ltd)</li>
+            </ul>
+            <div class="pricing-cta">
+              <a class="btn btn-secondary" href="https://github.com/bomsn/mayinsa">View on GitHub</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" aria-labelledby="faq-title">
+      <div class="container">
+        <h2 id="faq-title">Common questions</h2>
+        <div class="faq-grid">
+          <article class="faq-card">
+            <h3>Why is Hosted Cloud free during Public Beta?</h3>
+            <p>
+              Mayinsa does not run LLM extraction, summarization, or re-ranking per memory call. Deterministic
+              Postgres indexing keeps compute overhead tiny, so we can offer generous hosted workspaces free while gathering feedback.
+            </p>
+          </article>
+          <article class="faq-card">
+            <h3>Can I export my memories anytime?</h3>
+            <p>
+              Yes. Download every project, rule, decision, item version, and link as portable JSONL from your
+              Dashboard account settings or via <code>mayinsa export</code> with zero lock-in.
+            </p>
+          </article>
+          <article class="faq-card">
+            <h3>Does Mayinsa send my memories to an LLM or train on them?</h3>
+            <p>
+              No. Neither the hosted service nor the local engine runs language models over your data, and Falako Ltd
+              never uses your workspace content for model training.
+            </p>
+          </article>
+          <article class="faq-card">
+            <h3>What happens when paid plans launch later?</h3>
+            <p>
+              Free tier users keep access within generous limits or can export and self-host with one command. We will
+              announce higher-quota Pro and Team plans well in advance before changing any limits.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <a class="brand" href="/" aria-label="Mayinsa home">
+          <img class="brand-mark" src="/assets/mark.svg" alt="" width="24" height="24">
+          <span>Mayinsa</span>
+        </a>
+        <span class="footer-copy">&copy; 2026 Falako Ltd</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/pricing">Pricing</a>
+        <a href="https://github.com/bomsn/mayinsa">GitHub</a>
+        <a href="https://github.com/bomsn/mayinsa/tree/main/docs">Docs</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy">Privacy</a>
+        <a href="https://app.mayinsa.com/login">Sign in</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

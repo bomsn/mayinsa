@@ -1,0 +1,4 @@
+{
+  "_doc": "Scenarios this build is known to fail. Each runs as strict xfail and must fail the known way (Unsupported or an assertion, or the exceptions in 'raises'). When one starts passing, delete its entry. Never add an entry for a scenario that passed before.",
+  "expected_failures": {}
+}

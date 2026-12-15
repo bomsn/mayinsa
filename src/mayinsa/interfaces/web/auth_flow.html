@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{page_title}} · {{product}}</title><link rel="icon" type="image/svg+xml" href="/assets/mark.svg"><link rel="stylesheet" href="/assets/style.css"></head>
+<body class="login-page">
+<aside class="login-story" aria-label="About {{product}}">
+  <a class="brand" href="{{brand_url}}"><img class="brand-mark" src="/assets/mark.svg" alt=""> {{product}}</a>
+  <div class="story-copy"><p class="story-kicker">Memory for you and your agents</p>
+  <h1>Your work.<br><span>Remembered.</span></h1>
+  <p>Ideas, decisions, lessons, and context.<br>Organized for you. Ready for your agents.</p></div>
+  <div class="login-flow" aria-label="Remember, organize, and connect"><div><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg><span>Remember</span></div><svg class="icon flow-arrow" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg><div><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#folder"/></svg><span>Organize</span></div><svg class="icon flow-arrow" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg><div><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#connections"/></svg><span>Connect</span></div></div>
+  <div class="story-footer"><span class="story-line"></span><p>Built to remember.<br>Designed to stay out of your way.</p></div>
+</aside>
+<main class="login-main"><div class="login-box">
+  <div class="mobile-brand brand"><img class="brand-mark" src="/assets/mark.svg" alt=""> {{product}}</div>
+  <p class="subtle">{{eyebrow}}</p><h2>{{heading}}</h2><p class="login-subtitle">{{subtitle}}<span {{subtitle_email_hidden}}> <!--email_off-->{{subtitle_email}}<!--/email_off-->{{subtitle_after}}</span></p>
+  <p class="form-notice" role="status">{{notice}}</p>
+  <p class="form-error" role="alert">{{error}}</p>
+  <form method="post" action="{{form_action}}" {{form_hidden}}>
+    <input type="hidden" name="csrf" value="{{nonce}}">
+    <input type="hidden" name="token" value="{{token_val}}">
+    <div {{email_hidden}}><label for="flow-email">Email address</label><input id="flow-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" value="{{email_val}}" {{email_autofocus}} {{email_required}} {{email_disabled}}></div>
+    <div {{pw_hidden}}><label for="flow-password">{{pw_label}}</label><input id="flow-password" name="password" type="password" autocomplete="{{pw_auto}}" {{pw_autofocus}} {{pw_attrs}} {{pw_required}} {{pw_disabled}}></div>
+    <button class="primary login-submit" type="submit">{{button}} <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></button>
+  </form>
+  <p class="login-switch"><a href="/login">Back to sign in</a></p>
+  <p class="login-aux" {{forgot_aux_hidden}}><a href="/forgot-password">Forgot password?</a></p>
+  <p class="login-aux" {{resend_hidden}}><a href="/resend-verification">Resend verification link</a></p>
+  <p class="login-note">Your memories stay here. Your connected agents use them when they need to.</p>
+  <p class="login-legal"><a href="https://mayinsa.com/terms">Terms</a> · <a href="https://mayinsa.com/privacy">Privacy</a></p>
+</div></main>
+</body></html>

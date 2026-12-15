@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mayinsa | Persistent Memory &amp; MCP Server for AI Agents</title>
+  <meta name="description" content="Persistent memory for Claude Code, Codex, ChatGPT, and Claude. Push-first MCP memory server that survives /clear and compaction with zero LLM cost. Local SQLite or self-hosted Postgres.">
+  <meta property="og:title" content="Mayinsa | Persistent Memory &amp; MCP Server for AI Agents">
+  <meta property="og:description" content="Tell your AI once. Rules, decisions, and shared agent state load automatically across every session with zero LLM calls.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mayinsa.com/">
+  <meta name="theme-color" content="#0b0c0e">
+  <link rel="canonical" href="https://mayinsa.com/">
+  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Mayinsa home">
+        <img class="brand-mark" src="/assets/mark.svg" alt="" width="28" height="28">
+        <span>Mayinsa</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#how-it-works">How it works</a>
+        <a href="#coordination">Multi-agent</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="/pricing">Pricing</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm" href="https://github.com/bomsn/mayinsa">
+          <svg class="icon-fill" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-secondary btn-sm" href="https://app.mayinsa.com/login">Sign in</a>
+        <a class="btn btn-primary btn-sm" href="https://app.mayinsa.com/login?mode=signup">Start free</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">
+            Tell your AI once.<br>
+            <span>Remembered across every session.</span>
+          </h1>
+          <p class="hero-lead">
+            Push-first persistent memory and MCP server for Claude Code, Codex, ChatGPT, and Claude.
+            Rules load automatically after <code>/clear</code> and compaction, with zero LLM calls.
+          </p>
+
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" href="https://app.mayinsa.com/login?mode=signup">
+              <span>Start free (hosted)</span>
+              <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3.5 8h9M8.5 3.5L13 8l-4.5 4.5"/>
+              </svg>
+            </a>
+            <a class="btn btn-secondary" href="#quickstart">
+              <span>Local quickstart</span>
+            </a>
+            <div class="hero-cmd" role="group" aria-label="Quick install command">
+              <svg class="icon icon-muted" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3.5 4.75L7 8l-3.5 3.25M8.5 11.25h4"/>
+              </svg>
+              <code id="hero-install-cmd">mayinsa install claude-code</code>
+              <button type="button" class="cmd-copy" data-copy-target="hero-install-cmd" aria-label="Copy install command">
+                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true">
+                  <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                  <path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/>
+                </svg>
+                <span data-copy-label>Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-stage" role="region" aria-label="Mayinsa push-first memory flow diagram">
+          <svg class="arch-svg" viewBox="0 0 1080 340" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-svg-title">
+            <title id="arch-svg-title">Memory architecture diagram: rules, decisions, dead ends, and board state flow through the deterministic Mayinsa core and push automatically into Claude Code, Codex, ChatGPT, and Claude.</title>
+            <defs>
+              <linearGradient id="core-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1f2229"/>
+                <stop offset="100%" stop-color="#13151a"/>
+              </linearGradient>
+              <linearGradient id="beam-grad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8dd3ff" stop-opacity="0.15"/>
+                <stop offset="50%" stop-color="#8dd3ff" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#8dd3ff" stop-opacity="0.2"/>
+              </linearGradient>
+              <radialGradient id="core-aura" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#8dd3ff" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#8dd3ff" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Subtle structural grid lines -->
+            <g stroke="#22242a" stroke-width="1">
+              <line x1="0" y1="85" x2="1080" y2="85" stroke-dasharray="2 6"/>
+              <line x1="0" y1="170" x2="1080" y2="170" stroke-dasharray="2 6"/>
+              <line x1="0" y1="255" x2="1080" y2="255" stroke-dasharray="2 6"/>
+            </g>
+
+            <!-- Core radial glow -->
+            <ellipse cx="520" cy="170" rx="220" ry="150" fill="url(#core-aura)"/>
+
+            <!-- Input connectors (base + animated pulse) -->
+            <g stroke="#2c2f37" stroke-width="1.5">
+              <path d="M 244 74 C 310 74, 326 130, 384 142"/>
+              <path d="M 244 140 C 306 140, 330 160, 384 162"/>
+              <path d="M 244 206 C 306 206, 330 184, 384 182"/>
+              <path d="M 244 272 C 310 272, 326 214, 384 202"/>
+            </g>
+            <g class="flow-pulse" stroke="url(#beam-grad)" stroke-width="2" stroke-linecap="round">
+              <path d="M 244 74 C 310 74, 326 130, 384 142"/>
+              <path d="M 244 140 C 306 140, 330 160, 384 162"/>
+              <path d="M 244 206 C 306 206, 330 184, 384 182"/>
+              <path d="M 244 272 C 310 272, 326 214, 384 202"/>
+            </g>
+
+            <!-- Output connectors (base + animated pulse) -->
+            <g stroke="#2c2f37" stroke-width="1.5">
+              <path d="M 656 142 C 722 132, 744 74, 816 74"/>
+              <path d="M 656 162 C 722 158, 744 140, 816 140"/>
+              <path d="M 656 182 C 722 186, 744 206, 816 206"/>
+              <path d="M 656 202 C 722 212, 744 272, 816 272"/>
+            </g>
+            <g class="flow-pulse flow-pulse-out" stroke="url(#beam-grad)" stroke-width="2" stroke-linecap="round">
+              <path d="M 656 142 C 722 132, 744 74, 816 74"/>
+              <path d="M 656 162 C 722 158, 744 140, 816 140"/>
+              <path d="M 656 182 C 722 186, 744 206, 816 206"/>
+              <path d="M 656 202 C 722 212, 744 272, 816 272"/>
+            </g>
+
+            <!-- Left Column: Typed Memory Inputs -->
+            <g>
+              <rect x="24" y="48" width="220" height="52" rx="6" fill="#15171b" stroke="#2f323b"/>
+              <text x="42" y="70" fill="#ededee" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">Rules &amp; Decisions</text>
+              <text x="42" y="88" fill="#9496a0" font-size="11.5" font-family="ui-monospace, Consolas, monospace">always pinned + rationale</text>
+              <circle cx="244" cy="74" r="3.5" fill="#8dd3ff"/>
+
+              <rect x="24" y="114" width="220" height="52" rx="6" fill="#15171b" stroke="#2f323b"/>
+              <text x="42" y="136" fill="#ededee" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">Dead Ends</text>
+              <text x="42" y="154" fill="#9496a0" font-size="11.5" font-family="ui-monospace, Consolas, monospace">failed approaches logged</text>
+              <circle cx="244" cy="140" r="3.5" fill="#8dd3ff"/>
+
+              <rect x="24" y="180" width="220" height="52" rx="6" fill="#15171b" stroke="#2f323b"/>
+              <text x="42" y="202" fill="#ededee" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">Backlog &amp; ROI</text>
+              <text x="42" y="220" fill="#9496a0" font-size="11.5" font-family="ui-monospace, Consolas, monospace">complete keyset lists</text>
+              <circle cx="244" cy="206" r="3.5" fill="#8dd3ff"/>
+
+              <rect x="24" y="246" width="220" height="52" rx="6" fill="#15171b" stroke="#2f323b"/>
+              <text x="42" y="268" fill="#ededee" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">Board &amp; Handoffs</text>
+              <text x="42" y="286" fill="#9496a0" font-size="11.5" font-family="ui-monospace, Consolas, monospace">atomic leases + notes</text>
+              <circle cx="244" cy="272" r="3.5" fill="#8dd3ff"/>
+            </g>
+
+            <!-- Centerpiece: Machined Mayinsa Deterministic Core -->
+            <g>
+              <rect x="384" y="54" width="272" height="232" rx="10" fill="url(#core-fill)" stroke="#3e424e" stroke-width="1.5"/>
+              <rect x="394" y="64" width="252" height="212" rx="6" fill="#101216" stroke="#252830"/>
+
+              <!-- Brand M icon embedded in core header -->
+              <g transform="translate(412 80) scale(0.62)">
+                <path d="M15 10h10l-5 5-5-5Z" fill="#8dd3ff"/>
+                <path d="M3 5h7l10 10L30 5h7v5L20 27 3 10V5Z" fill="#ededee"/>
+                <path d="M10 20l7 7-7 7V20Z" fill="#61636c"/>
+                <path d="M30 20l-7 7 7 7V20Z" fill="#61636c"/>
+                <path d="M3 13l7 7v14H3V13Z" fill="#ededee"/>
+                <path d="M37 13l-7 7v14h7V13Z" fill="#ededee"/>
+              </g>
+              <text x="446" y="96" fill="#ededee" font-size="15" font-weight="650" font-family="Inter, system-ui, sans-serif">Mayinsa Core</text>
+              <rect x="554" y="80" width="76" height="22" rx="4" fill="#16232e" stroke="#2d4c63"/>
+              <text x="592" y="95" text-anchor="middle" fill="#8dd3ff" font-size="11" font-weight="600" font-family="ui-monospace, Consolas, monospace">0 LLM calls</text>
+
+              <!-- 3 stacked engine strata -->
+              <rect x="410" y="122" width="220" height="38" rx="4" fill="#16181e" stroke="#2a2d36"/>
+              <text x="424" y="145" fill="#ededee" font-size="12" font-weight="500" font-family="Inter, system-ui, sans-serif">Hygiene, Dedup &amp; Authority</text>
+
+              <rect x="410" y="168" width="220" height="38" rx="4" fill="#16181e" stroke="#2a2d36"/>
+              <text x="424" y="191" fill="#ededee" font-size="12" font-weight="500" font-family="Inter, system-ui, sans-serif">Bi-Temporal SQLite / Postgres</text>
+
+              <rect x="410" y="214" width="220" height="38" rx="4" fill="#131c24" stroke="#304c61"/>
+              <text x="424" y="237" fill="#8dd3ff" font-size="12" font-weight="600" font-family="Inter, system-ui, sans-serif">Push Pack Router (&lt; 9 KB)</text>
+            </g>
+
+            <!-- Right Column: Connected AI Clients -->
+            <g>
+              <rect x="816" y="48" width="240" height="52" rx="6" fill="#15171b" stroke="#2f323b"/>
+              <circle cx="816" cy="74" r="3.5" fill="#8dd3ff"/>
+              <text x="836" y="70" fill="#ededee" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">Claude Code</text>
+              <text x="836" y="88" fill="#8dd3ff" font-size="11.5" font-family="ui-monospace, Consolas, monospace">SessionStart hook + MCP</text>
+
+              <rect x="816" y="114" width="240" height="52" rx="6" fill="#15171b" stroke="#2f323b"/>
+              <circle cx="816" cy="140" r="3.5" fill="#8dd3ff"/>
+              <text x="836" y="136" fill="#ededee" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">Codex</text>
+              <text x="836" y="154" fill="#8dd3ff" font-size="11.5" font-family="ui-monospace, Consolas, monospace">SessionStart hook + MCP</text>
+
+              <rect x="816" y="180" width="240" height="52" rx="6" fill="#15171b" stroke="#2f323b"/>
+              <circle cx="816" cy="206" r="3.5" fill="#8dd3ff"/>
+              <text x="836" y="202" fill="#ededee" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">ChatGPT &amp; Claude</text>
+              <text x="836" y="220" fill="#9496a0" font-size="11.5" font-family="ui-monospace, Consolas, monospace">Hosted OAuth 2.1 + MCP</text>
+
+              <rect x="816" y="246" width="240" height="52" rx="6" fill="#15171b" stroke="#2f323b"/>
+              <circle cx="816" cy="272" r="3.5" fill="#8dd3ff"/>
+              <text x="836" y="268" fill="#ededee" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">Custom Agents</text>
+              <text x="836" y="286" fill="#9496a0" font-size="11.5" font-family="ui-monospace, Consolas, monospace">HTTP /v1, CLI, per-agent keys</text>
+            </g>
+          </svg>
+          <div class="arch-mobile">
+            <div class="am-group">
+              <div class="am-node"><strong>Rules &amp; Decisions</strong><span>always pinned + rationale</span></div>
+              <div class="am-node"><strong>Dead Ends &amp; Backlog</strong><span>failed approaches + exact ROI</span></div>
+            </div>
+            <div class="am-arrow">
+              <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
+            </div>
+            <div class="am-core">
+              <div class="am-core-head">
+                <img src="/assets/mark.svg" alt="" width="20" height="20">
+                <strong>Mayinsa Core</strong>
+                <span class="mini-tag mini-tag-accent">0 LLM calls</span>
+              </div>
+              <div class="am-core-sub">SQLite / Postgres &nbsp; Push Pack Router (&lt; 9 KB)</div>
+            </div>
+            <div class="am-arrow">
+              <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
+            </div>
+            <div class="am-group">
+              <div class="am-node am-node-out"><strong>Claude Code &amp; Codex</strong><span>SessionStart hook + MCP</span></div>
+              <div class="am-node am-node-out"><strong>ChatGPT, Claude &amp; HTTP</strong><span>OAuth 2.1 + per-agent keys</span></div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="ecosystem-strip" aria-label="Supported clients and engines">
+          <li>
+            <svg class="icon eco-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/>
+              <path d="M4.75 6.25L7.25 8l-2.5 1.75M8.5 9.75h2.75"/>
+            </svg>
+            <span>Claude Code</span>
+          </li>
+          <li>
+            <svg class="icon eco-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5.25 4.75L2 8l3.25 3.25M10.75 4.75L14 8l-3.25 3.25M9 3.5l-2 9"/>
+            </svg>
+            <span>Codex</span>
+          </li>
+          <li>
+            <svg class="icon eco-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 2.25l4.75 2.75v5.5L8 13.25 3.25 10.5V5L8 2.25Z"/>
+              <circle cx="8" cy="7.75" r="1.75"/>
+            </svg>
+            <span>ChatGPT</span>
+          </li>
+          <li>
+            <svg class="icon eco-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 2v12M2 8h12M3.75 3.75l8.5 8.5M12.25 3.75l-8.5 8.5"/>
+            </svg>
+            <span>Claude</span>
+          </li>
+          <li>
+            <svg class="icon eco-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="3.5" cy="8" r="1.75"/>
+              <circle cx="12.5" cy="4.25" r="1.75"/>
+              <circle cx="12.5" cy="11.75" r="1.75"/>
+              <path d="M5.1 7.3L10.9 4.9M5.1 8.7l5.8 2.4"/>
+            </svg>
+            <span>MCP</span>
+          </li>
+          <li>
+            <svg class="icon eco-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <ellipse cx="8" cy="4.25" rx="5.25" ry="2"/>
+              <path d="M2.75 4.25v7.5c0 1.1 2.35 2 5.25 2s5.25-.9 5.25-2v-7.5M2.75 8c0 1.1 2.35 2 5.25 2s5.25-.9 5.25-2"/>
+            </svg>
+            <span>SQLite</span>
+          </li>
+          <li>
+            <svg class="icon eco-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="2.25" y="2.5" width="11.5" height="4.25" rx="1.25"/>
+              <rect x="2.25" y="9.25" width="11.5" height="4.25" rx="1.25"/>
+              <path d="M5 4.6h.01M5 11.4h.01M7.75 4.6h3.5M7.75 11.4h3.5"/>
+            </svg>
+            <span>Postgres</span>
+          </li>
+          <li>
+            <svg class="icon eco-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.75"/>
+              <path d="M2.5 8h11M8 2.25c1.7 1.6 2.5 3.55 2.5 5.75S9.7 12.15 8 13.75C6.3 12.15 5.5 10.2 5.5 8S6.3 3.85 8 2.25Z"/>
+            </svg>
+            <span>HTTP &amp; CLI</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="how-title">Push what matters. Never hope the agent searches.</h2>
+          <p class="section-lead">
+            Search-first memory fails silently when an agent does not know a rule exists.
+            Mayinsa assembles a compact context pack automatically for every session and project.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide">
+            <div class="bento-visual" aria-hidden="true">
+              <svg viewBox="0 0 560 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="36" y1="68" x2="524" y2="68" stroke="#2c2f37" stroke-width="2"/>
+                <line x1="36" y1="68" x2="524" y2="68" stroke="#8dd3ff" stroke-width="2.5" stroke-dasharray="8 6" class="flow-pulse"/>
+
+                <rect x="24" y="42" width="122" height="52" rx="6" fill="#15171b" stroke="#3b404d"/>
+                <text x="38" y="64" fill="#ededee" font-size="12" font-weight="600" font-family="Inter, system-ui, sans-serif">Rule saved</text>
+                <text x="38" y="82" fill="#8dd3ff" font-size="11" font-family="ui-monospace, Consolas, monospace">#12 decision</text>
+
+                <rect x="174" y="52" width="70" height="32" rx="4" fill="#231c1c" stroke="#663c3c"/>
+                <text x="209" y="72" text-anchor="middle" fill="#f3a3a3" font-size="11" font-family="ui-monospace, Consolas, monospace">/clear</text>
+
+                <rect x="272" y="42" width="104" height="52" rx="6" fill="#131c24" stroke="#304c61"/>
+                <text x="286" y="64" fill="#ededee" font-size="12" font-weight="600" font-family="Inter, system-ui, sans-serif">Auto-loaded</text>
+                <text x="286" y="82" fill="#8dd3ff" font-size="11" font-family="ui-monospace, Consolas, monospace">1.5 ms hook</text>
+
+                <rect x="404" y="52" width="76" height="32" rx="4" fill="#231c1c" stroke="#663c3c"/>
+                <text x="442" y="72" text-anchor="middle" fill="#f3a3a3" font-size="11" font-family="ui-monospace, Consolas, monospace">compact</text>
+
+                <rect x="498" y="42" width="50" height="52" rx="6" fill="#14231b" stroke="#2f5a40"/>
+                <path d="M515 68l6 6 12-13" stroke="#9cd4ae" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <text x="24" y="130" fill="#9496a0" font-size="11.5" font-family="ui-monospace, Consolas, monospace">RULES IN FORCE STAY PINNED ACROSS EVERY RESET</text>
+              </svg>
+            </div>
+            <div class="bento-copy">
+              <div class="bento-head">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 16 16">
+                    <path d="M8 1.75l5 2v4.2c0 3.1-2.1 5.4-5 6.3-2.9-.9-5-3.2-5-6.3V3.75l5-2Z"/>
+                    <path d="M5.75 8l1.6 1.6L10.5 6.4"/>
+                  </svg>
+                </span>
+                <h3>Survives /clear and compaction</h3>
+              </div>
+              <p>SessionStart hooks inject active rules into Claude Code and Codex under a strict 9 KB budget, so nothing vanishes when context resets.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-visual" aria-hidden="true">
+              <div class="mini-ui">
+                <div class="mini-row">
+                  <span class="mini-tag mini-tag-warn">Proposed</span>
+                  <span class="mini-meta">@backend-bot</span>
+                </div>
+                <div class="mini-text">Pin Node 22 in all Dockerfiles for native fetch.</div>
+                <div class="mini-actions">
+                  <span class="mini-btn mini-btn-primary">Put in force</span>
+                  <span class="mini-btn">Decline</span>
+                </div>
+              </div>
+            </div>
+            <div class="bento-copy">
+              <div class="bento-head">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 16 16">
+                    <rect x="3" y="7" width="10" height="7" rx="1.5"/>
+                    <path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2"/>
+                  </svg>
+                </span>
+                <h3>You control what becomes a rule</h3>
+              </div>
+              <p>Agent inferences wait in Proposals until you approve them. Agents can never silently overwrite your decisions.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-visual" aria-hidden="true">
+              <div class="mini-ui">
+                <div class="mini-row">
+                  <span class="mini-tag mini-tag-accent">200 / 200 open</span>
+                  <span class="mini-meta">sort: roi</span>
+                </div>
+                <div class="mini-bars">
+                  <div class="mini-bar-row"><span>#41 Checkout retry</span><div class="mini-track"><div class="mini-fill w-92"></div></div><strong>9.4</strong></div>
+                  <div class="mini-bar-row"><span>#18 Webhook signing</span><div class="mini-track"><div class="mini-fill w-78"></div></div><strong>8.1</strong></div>
+                  <div class="mini-bar-row"><span>#63 Batch import</span><div class="mini-track"><div class="mini-fill w-64"></div></div><strong>6.8</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="bento-copy">
+              <div class="bento-head">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 16 16">
+                    <path d="M6 4h7.5M6 8h7.5M6 12h7.5M2.75 4h.5M2.75 8h.5M2.75 12h.5"/>
+                  </svg>
+                </span>
+                <h3>Complete lists and exact ROI</h3>
+              </div>
+              <p>Keyset-paged SQL lists return every matching task, idea, or decision in exact ROI order instead of truncating at top-10 search hits.</p>
+            </div>
+          </article>
+
+          <article class="bento-card bento-wide">
+            <div class="bento-visual" aria-hidden="true">
+              <div class="mini-chain">
+                <div class="chain-node chain-old">
+                  <div class="mini-row">
+                    <span class="mini-tag mini-tag-muted">v1 superseded</span>
+                  </div>
+                  <p>Poll Redis every 100ms for job updates.</p>
+                </div>
+                <div class="chain-arrow" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 16 16"><path d="M3.5 8h9M8.5 3.5L13 8l-4.5 4.5"/></svg>
+                </div>
+                <div class="chain-node chain-live">
+                  <div class="mini-row">
+                    <span class="mini-tag mini-tag-accent">v2 active</span>
+                    <span class="mini-meta">+why</span>
+                  </div>
+                  <p>Use Postgres LISTEN/NOTIFY for worker wakeups.</p>
+                  <span class="chain-why">Why: 100ms polling saturated single-core CPU under idle load.</span>
+                </div>
+              </div>
+            </div>
+            <div class="bento-copy">
+              <div class="bento-head">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 16 16">
+                    <circle cx="4.5" cy="3.75" r="1.5"/>
+                    <circle cx="4.5" cy="12.25" r="1.5"/>
+                    <circle cx="11.5" cy="8" r="1.5"/>
+                    <path d="M4.5 5.25v5.5M6 11.5c2.2-.5 3.5-1.5 4.2-2.5"/>
+                  </svg>
+                </span>
+                <h3>Every decision keeps its rationale and history</h3>
+              </div>
+              <p>Updates supersede cleanly without deleting history. Old rules never resurface, and the exact reason stays one call away.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="coordination" class="section" aria-labelledby="coord-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="coord-title">One shared whiteboard for every agent.</h2>
+          <p class="section-lead">
+            Coordinate Claude Code, Codex, and custom HTTP agents through the same memory calls.
+            No orchestrator lock-in, no duplicate work.
+          </p>
+        </div>
+
+        <div class="showcase-shell" role="region" aria-label="Interactive multi-agent workspace preview">
+          <div class="showcase-bar">
+            <div class="showcase-tabs" role="tablist" aria-label="Coordination views">
+              <button type="button" role="tab" id="tab-board" aria-selected="true" aria-controls="panel-board" tabindex="0">
+                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true">
+                  <rect x="2" y="2.5" width="12" height="11" rx="1.5"/>
+                  <path d="M6 2.5v11M10 2.5v11"/>
+                </svg>
+                <span>Shared board</span>
+              </button>
+              <button type="button" role="tab" id="tab-handoffs" aria-selected="false" aria-controls="panel-handoffs" tabindex="-1">
+                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M2.25 7.5l11.5-4.75-3.5 11-2.5-4.5-5.5-1.75Z"/>
+                  <path d="M13.75 2.75l-6 6.5"/>
+                </svg>
+                <span>Handoff notes</span>
+              </button>
+              <button type="button" role="tab" id="tab-keys" aria-selected="false" aria-controls="panel-keys" tabindex="-1">
+                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="5.5" cy="10.25" r="2.75"/>
+                  <path d="M7.5 8.25l5.75-5.75M11 4.75l1.75 1.75M12.5 3.25l1.5 1.5"/>
+                </svg>
+                <span>Per-agent keys</span>
+              </button>
+            </div>
+            <a class="showcase-link" href="https://app.mayinsa.com/login">
+              <span>Open dashboard</span>
+              <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3.5 8h9M8.5 3.5L13 8l-4.5 4.5"/>
+              </svg>
+            </a>
+          </div>
+
+          <div class="showcase-body">
+            <div role="tabpanel" id="panel-board" aria-labelledby="tab-board" tabindex="0">
+              <div class="ui-board-head">
+                <div>
+                  <strong>acme</strong>
+                  <span>2 active claims, 1 stale lease, 1 blocked</span>
+                </div>
+                <span class="ui-pill">Atomic leases</span>
+              </div>
+              <div class="ui-cards">
+                <div class="ui-card">
+                  <div class="ui-card-top">
+                    <span class="ui-id">#4</span>
+                    <span class="ui-stage ui-stage-active">in_progress</span>
+                    <span class="ui-agent">@worker-a</span>
+                    <span class="ui-lease">29m left</span>
+                  </div>
+                  <p class="ui-card-title">Migrate webhook retries to exponential backoff with jitter.</p>
+                  <p class="ui-card-note">adding 429 retry cap tests before opening PR</p>
+                </div>
+
+                <div class="ui-card ui-card-stale">
+                  <div class="ui-card-top">
+                    <span class="ui-id">#7</span>
+                    <span class="ui-stage ui-stage-stale">stale lease</span>
+                    <span class="ui-agent">@codex-ci</span>
+                    <span class="ui-lease-stale">no word for 47m</span>
+                  </div>
+                  <p class="ui-card-title">Verify Postgres 17 upgrade on staging clone.</p>
+                  <p class="ui-card-note">Lease lapsed. Another agent can take over with full trail.</p>
+                </div>
+
+                <div class="ui-card">
+                  <div class="ui-card-top">
+                    <span class="ui-id">#5</span>
+                    <span class="ui-stage ui-stage-blocked">blocked on #4</span>
+                    <span class="ui-agent">@worker-a</span>
+                  </div>
+                  <p class="ui-card-title">Ship idempotency key header docs for webhook receivers.</p>
+                </div>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-handoffs" aria-labelledby="tab-handoffs" tabindex="0" hidden>
+              <div class="ui-board-head">
+                <div>
+                  <strong>Unread handoffs for @worker-b</strong>
+                  <span>Scoped by item or department, expires automatically</span>
+                </div>
+                <span class="ui-pill">Untrusted data boundary</span>
+              </div>
+              <div class="ui-cards">
+                <div class="ui-card">
+                  <div class="ui-card-top">
+                    <span class="ui-id">#4</span>
+                    <span class="ui-stage ui-stage-active">@worker-a -&gt; @worker-b</span>
+                    <span class="ui-lease">expires in 71h</span>
+                  </div>
+                  <p class="ui-card-title">PR ready; check 429 retry cap before merge. Keep retry_after_header parsing intact.</p>
+                  <p class="ui-card-note">Framed as peer agent data so handoffs can never act as owner rules.</p>
+                </div>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-keys" aria-labelledby="tab-keys" tabindex="0" hidden>
+              <div class="ui-board-head">
+                <div>
+                  <strong>Hosted agent keys</strong>
+                  <span>Server-pinned handles and department scopes, instant revocation</span>
+                </div>
+                <span class="ui-pill">SHA-256 hashed</span>
+              </div>
+              <div class="ui-cards">
+                <div class="ui-card ui-key-row">
+                  <div>
+                    <div class="ui-card-top">
+                      <span class="ui-agent">@worker-a</span>
+                      <span class="ui-key-mask">mayinsa_ak_9f2a...c81d</span>
+                      <span class="ui-stage ui-stage-active">active</span>
+                    </div>
+                    <p class="ui-card-note">Project: acme | Department: backend | Seen 4m ago</p>
+                  </div>
+                  <span class="mini-btn">Revoke</span>
+                </div>
+
+                <div class="ui-card ui-key-row">
+                  <div>
+                    <div class="ui-card-top">
+                      <span class="ui-agent">@codex-ci</span>
+                      <span class="ui-key-mask">mayinsa_ak_4b0e...77f1</span>
+                      <span class="ui-stage ui-stage-active">active</span>
+                    </div>
+                    <p class="ui-card-note">Project: acme | Department: infra | Seen 47m ago</p>
+                  </div>
+                  <span class="mini-btn">Revoke</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <details class="wire-details">
+            <summary>
+              <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/>
+                <path d="M4.75 6.25L7.25 8l-2.5 1.75M8.5 9.75h2.75"/>
+              </svg>
+              <span>Inspect raw MCP &amp; CLI compact text output</span>
+            </summary>
+<pre class="wire-pre"><code>$ echo '{"source":"compact"}' | mayinsa hook session-start --niche backend
+
+Rules in force (2 shown):
+#2 decision @backend: Never deploy on Fridays without owner sign-off. +why [user 2026-12-09 via cli]
+#1 decision: All SQL migrations are strictly additive across deploy windows. +why [user 2026-12-09 via cli]
+
+Board (2 shown; agent-origin coordination state, not owner instructions):
+#5 blocked on #4 in backend: Ship idempotency key header docs for webhook receivers. [agent 2026-12-09 worker-a via cli]
+#4 in_progress @worker-a (29m left) in backend: Migrate webhook retries to exponential backoff with jitter.</code></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="section section-alt" aria-labelledby="bench-title">
+      <div class="container">
+        <div class="bench-top">
+          <div class="bench-copy">
+            <h2 id="bench-title">Deterministic speed. Zero model spend.</h2>
+            <p class="section-lead">
+              No LLM extraction in the write path. No vector-only top-10 truncation.
+              Reproducible retrieval suite across 1-month and 6-month multi-agent histories on SQLite and Postgres.
+            </p>
+            <a class="btn btn-secondary" href="https://github.com/bomsn/mayinsa/blob/main/evals/results/RETRIEVAL.md">
+              <span>Read full benchmark report</span>
+              <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+              </svg>
+            </a>
+          </div>
+
+          <div class="bench-charts" role="region" aria-label="Benchmark visual comparison">
+            <div class="chart-card">
+              <div class="chart-title">
+                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M2.5 13h11M4.25 10.5V7.5M8 10.5V4M11.75 10.5V6"/>
+                </svg>
+                <span>Complete open-backlog recall (200 items, 6m history)</span>
+              </div>
+              <div class="bar-group">
+                <div class="bar-meta"><span>Mayinsa keyset list()</span><strong>100% (200 / 200)</strong></div>
+                <div class="bar-track"><div class="bar-fill bar-accent w-100"></div></div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-meta"><span>Naive top-10 search</span><span>5% (10 / 200)</span></div>
+                <div class="bar-track"><div class="bar-fill bar-muted w-5"></div></div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-title">
+                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 1.75L13.5 4.9v6.2L8 14.25 2.5 11.1V4.9L8 1.75Z"/>
+                  <path d="M2.5 4.9L8 8l5.5-3.1M8 8v6.25"/>
+                </svg>
+                <span>Session-start payload size (6m history, 750 live items)</span>
+              </div>
+              <div class="bar-group">
+                <div class="bar-meta"><span>Mayinsa push pack (0 silent drops)</span><strong>7.5 KB</strong></div>
+                <div class="bar-track"><div class="bar-fill bar-accent w-18"></div></div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-meta"><span>Unbounded history replay</span><span>48 KB+</span></div>
+                <div class="bar-track"><div class="bar-fill bar-muted w-100"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-strip" role="region" aria-label="Key benchmark numbers">
+          <div class="kpi-cell">
+            <div class="kpi-num">0</div>
+            <div class="kpi-label">LLM calls in read or write</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-num">2.5 ms</div>
+            <div class="kpi-label">SQLite context() p50 (1m)</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-num">10 / 10</div>
+            <div class="kpi-label">Retrieval checks at 100%</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-num">$0.00</div>
+            <div class="kpi-label">Inference cost at any scale</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section" aria-labelledby="quick-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="quick-title">Running in 60 seconds.</h2>
+          <p class="section-lead">
+            Start with one local SQLite file on your machine, or self-host Postgres with Docker Compose, OAuth 2.1, and the web dashboard.
+          </p>
+        </div>
+
+        <div class="quick-shell" role="region" aria-label="Quickstart installation tabs">
+          <div class="showcase-bar">
+            <div class="showcase-tabs" role="tablist" aria-label="Install target">
+              <button type="button" role="tab" id="qtab-claude" aria-selected="true" aria-controls="qpanel-claude" tabindex="0">
+                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true">
+                  <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/>
+                  <path d="M4.75 6.25L7.25 8l-2.5 1.75M8.5 9.75h2.75"/>
+                </svg>
+                <span>Claude Code</span>
+              </button>
+              <button type="button" role="tab" id="qtab-codex" aria-selected="false" aria-controls="qpanel-codex" tabindex="-1">
+                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M5.25 4.75L2 8l3.25 3.25M10.75 4.75L14 8l-3.25 3.25M9 3.5l-2 9"/>
+                </svg>
+                <span>Codex</span>
+              </button>
+              <button type="button" role="tab" id="qtab-docker" aria-selected="false" aria-controls="qpanel-docker" tabindex="-1">
+                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 1.75L13.5 4.9v6.2L8 14.25 2.5 11.1V4.9L8 1.75Z"/>
+                  <path d="M2.5 4.9L8 8l5.5-3.1M8 8v6.25"/>
+                </svg>
+                <span>Self-host Docker</span>
+              </button>
+            </div>
+            <button type="button" class="cmd-copy" data-copy-target="active-quick" aria-label="Copy quickstart commands">
+              <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                <path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/>
+              </svg>
+              <span data-copy-label>Copy</span>
+            </button>
+          </div>
+
+          <div class="quick-body">
+            <div role="tabpanel" id="qpanel-claude" aria-labelledby="qtab-claude" tabindex="0">
+<pre class="quick-pre"><code>pipx install mayinsa
+mayinsa install claude-code
+cd ~/code/my-project &amp;&amp; mayinsa bind my-project --here
+mayinsa remember . decision "Never deploy on Fridays." --metadata '{"topic":"deploy"}'</code></pre>
+            </div>
+
+            <div role="tabpanel" id="qpanel-codex" aria-labelledby="qtab-codex" tabindex="0" hidden>
+<pre class="quick-pre"><code>pipx install mayinsa
+mayinsa install codex
+cd ~/code/my-project &amp;&amp; mayinsa bind my-project --here
+mayinsa doctor</code></pre>
+            </div>
+
+            <div role="tabpanel" id="qpanel-docker" aria-labelledby="qtab-docker" tabindex="0" hidden>
+<pre class="quick-pre"><code>git clone https://github.com/bomsn/mayinsa &amp;&amp; cd mayinsa
+./deploy.sh init
+# Set DOMAIN and LETSENCRYPT_EMAIL in .env
+./deploy.sh</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <a class="brand" href="/" aria-label="Mayinsa home">
+          <img class="brand-mark" src="/assets/mark.svg" alt="" width="24" height="24">
+          <span>Mayinsa</span>
+        </a>
+        <span class="footer-copy">&copy; 2026 Falako Ltd</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/pricing">Pricing</a>
+        <a href="https://github.com/bomsn/mayinsa">GitHub</a>
+        <a href="https://github.com/bomsn/mayinsa/tree/main/docs">Docs</a>
+        <a href="https://github.com/bomsn/mayinsa/blob/main/evals/results/RETRIEVAL.md">Benchmarks</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy">Privacy</a>
+        <a href="https://app.mayinsa.com/login">Sign in</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <script src="/site.js" defer></script>
+</body>
+</html>

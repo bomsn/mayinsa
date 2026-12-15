@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your memory · {{product}}</title><link rel="icon" type="image/svg+xml" href="/assets/mark.svg"><link rel="stylesheet" href="/assets/style.css"><script src="/assets/app.js" defer></script></head>
+<body data-app="{{app}}">
+<a class="skip-link" href="#main">Skip to memories</a>
+<div class="workspace">
+<aside class="sidebar" aria-label="Workspace navigation">
+  <a href="/app" class="brand"><img class="brand-mark" src="/assets/mark.svg" alt=""> {{product}}</a>
+  <div class="workspace-label"><span class="workspace-icon" aria-hidden="true">{{initial}}</span><div>Your workspace<small>Personal memory library</small></div></div>
+  <nav class="main-nav" aria-label="Library">
+    <button id="nav-active" class="nav-item selected"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#library"/></svg> All memories <span id="active-count" class="nav-count"></span></button>
+    <button id="nav-proposals" class="nav-item"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#inbox"/></svg> Proposals <span id="proposals-count" class="nav-count"></span></button>
+    <button id="nav-board" class="nav-item"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#board"/></svg> Board <span id="board-count" class="nav-count"></span></button>
+    <button id="nav-archived" class="nav-item"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#archive"/></svg> Archive &amp; history</button>
+    <button id="nav-agents" class="nav-item"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#key"/></svg> Agents</button>
+    <button id="nav-connections" class="nav-item"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#connections"/></svg> Connections</button>
+  </nav>
+  <div class="section-label project-heading"><span>Projects</span><button id="add-project" class="icon-button" aria-label="Create project" title="Create project"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg></button></div><nav id="projects" class="project-nav" aria-label="Projects"></nav>
+  <div class="sidebar-bottom"><div class="library-note"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg><p>Context that carries forward.<small>Ready for you and your agents.</small></p></div>
+  <div class="account"><span id="avatar" class="avatar">{{initial}}</span><div><strong id="account-name">Your account</strong><small id="account-email"></small></div><button id="account-settings" class="icon-button" aria-label="Account and data" title="Account and data"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#user"/></svg></button><button id="logout" class="icon-button" aria-label="Sign out" title="Sign out"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#logout"/></svg></button></div></div>
+</aside>
+<main id="main" class="main" tabindex="-1">
+  <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb">All memories</strong></div><span class="topbar-label">Persistent memory. Clear context.</span></header>
+  <section class="page-heading"><div><p id="page-context" class="subtle">Your personal knowledge library</p><div class="heading-title"><span class="heading-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#library"/></svg></span><h1 id="page-title">Your memory.</h1></div><p id="page-description">Everything worth keeping, ready when you need it.</p></div><button id="new-memory" class="primary"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg> New memory</button><button id="new-agent-key" class="primary" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg> New agent key</button></section>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <section id="library">
+    <section id="onboarding-card" class="onboarding-card" aria-label="Getting started checklist" hidden>
+      <div class="onboarding-head"><div><p class="subtle">First-run setup</p><h2>Get started in 3 quick steps</h2></div><button id="dismiss-onboarding" class="text-button" type="button">Dismiss</button></div>
+      <div class="onboarding-steps">
+        <div id="ob-step-project" class="onboarding-step"><span class="onboarding-check" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#check"/></svg></span><div><strong>1. Create your first project</strong><p class="subtle">Group rules, decisions, and agent work into a workspace library.</p></div><button id="ob-create-project" class="secondary" type="button">Create project</button></div>
+        <div id="ob-step-memory" class="onboarding-step"><span class="onboarding-check" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#check"/></svg></span><div><strong>2. Save your first rule or memory</strong><p class="subtle">Add one key decision or guideline so agents follow it automatically.</p></div><button id="ob-create-memory" class="secondary" type="button">New memory</button></div>
+        <div id="ob-step-agent" class="onboarding-step"><span class="onboarding-check" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#check"/></svg></span><div><strong>3. Connect an AI agent</strong><p class="subtle">Mint a dedicated agent key or copy a ready MCP setup snippet.</p></div><button id="ob-create-key" class="secondary" type="button">Connect agent</button></div>
+      </div>
+    </section>
+    <div id="proposals-banner" class="proposals-banner" hidden><span id="proposals-banner-text"></span><button id="open-proposals" class="secondary">Review proposals</button></div>
+    <div class="library-toolbar"><label class="search-box"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg><input id="search" type="search" placeholder="Search your memories, or type #12…" aria-label="Search memories" maxlength="300"><kbd>/</kbd></label>
+    <div class="filters"><label class="sr-only" for="type-filter">Memory type</label><select id="type-filter"><option value="">All types</option></select><label class="sr-only" for="niche-filter">Category</label><select id="niche-filter"><option value="">All categories</option></select><label class="sr-only" for="status-filter">Status</label><select id="status-filter" hidden></select><button id="refresh" class="icon-button" title="Refresh memories" aria-label="Refresh memories"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#refresh"/></svg></button></div></div>
+    <div id="collection-tabs" class="collection-tabs" role="group" aria-label="Memory collections"></div>
+    <div class="results-heading"><p><strong id="result-count">Loading</strong><span id="result-context"> memories</span></p><div class="sort-control"><label class="sr-only" for="sort-order">Sort memories</label><select id="sort-order"><option value="updated">Recently updated</option><option value="newest">Newest first</option><option value="roi">Best ROI first</option></select></div></div>
+    <div class="browser-layout"><section id="memory-list" class="memory-list" aria-label="Memories" aria-busy="true"></section><section id="reader" class="reader" aria-label="Memory detail"><div class="reader-empty"><span class="reader-symbol" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg></span><h2>A little room to focus.</h2><p>Select a memory to read it,<br>explore its history, or make a change.</p></div></section></div>
+    <div class="pagination"><span id="page-range"></span><div><button id="previous" class="secondary" disabled><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg> Previous</button><button id="next" class="secondary" disabled>Next <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></button></div></div>
+  </section>
+  <section id="proposals" hidden aria-label="Proposals review">
+    <div class="proposals-toolbar">
+      <div class="proposals-filters"><label class="sr-only" for="proposals-project">Filter proposals by project</label><select id="proposals-project"><option value="">All projects</option></select><label class="sr-only" for="proposals-window">Time window</label><select id="proposals-window"><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="all">All open</option></select><button id="proposals-refresh" class="icon-button" title="Refresh proposals" aria-label="Refresh proposals"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#refresh"/></svg></button></div>
+      <p class="subtle">Nothing blocks on review. Proposed rules stay out of packs until you put them in force.</p>
+    </div>
+    <div id="proposals-content"></div>
+  </section>
+  <section id="board" hidden aria-label="Shared coordination board">
+    <div class="board-toolbar">
+      <div class="board-filters">
+        <label class="sr-only" for="board-project">Filter board by project</label>
+        <select id="board-project"><option value="">All projects</option></select>
+        <label class="sr-only" for="board-stage">Filter board by stage</label>
+        <select id="board-stage">
+          <option value="">Active &amp; open</option>
+          <option value="in_progress">In progress</option>
+          <option value="blocked">Blocked</option>
+          <option value="stale">Stale leases</option>
+          <option value="open">Open</option>
+          <option value="done">Done</option>
+          <option value="dropped">Dropped</option>
+        </select>
+        <button id="board-refresh" class="icon-button" title="Refresh board" aria-label="Refresh board"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#refresh"/></svg></button>
+      </div>
+      <p class="subtle">Live agent claims, stages, and trails. Coordination state is agent-origin data, separate from memory versions.</p>
+    </div>
+    <div id="board-content"></div>
+    <div id="handoffs-content"></div>
+  </section>
+  <section id="agents" hidden aria-label="Hosted agent keys">
+    <div class="agents-toolbar">
+      <p class="agents-note">Each hosted agent gets its own API key. Its handle, default project, and department come from the key, never from tool arguments. Revoking a key rejects requests immediately.</p>
+      <button id="agents-refresh" class="icon-button" title="Refresh agent keys" aria-label="Refresh agent keys"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#refresh"/></svg></button>
+    </div>
+    <div id="agent-key-reveal" class="agent-reveal" hidden></div>
+    <div id="agents-list"></div>
+  </section>
+  <section id="connections" hidden aria-label="Connected agents"></section>
+</main>
+</div>
+<dialog id="editor" aria-labelledby="editor-title"><form id="edit-form"><div class="dialog-heading"><div><p class="subtle">Make room for an idea</p><h2 id="editor-title">New memory</h2></div><button type="button" class="icon-button" id="close-editor" aria-label="Close editor"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"/></svg></button></div>
+  <div id="new-fields"><label for="edit-project">Project</label><select id="edit-project" required></select><div class="form-columns"><div><label for="edit-type">Type</label><select id="edit-type" required></select><button id="add-type" type="button" class="text-button">Add a type</button></div><div><label for="edit-niche">Category</label><select id="edit-niche"><option value="">Project-wide</option></select><button id="add-niche" type="button" class="text-button">Add a category</button></div></div></div><div id="key-field"><label for="edit-subject">Key <span class="subtle">(optional)</span></label><input id="edit-subject" placeholder="For example: pricing, tone, launch date"><p class="field-note">Saving again with the same key replaces this rule instead of adding a second one.</p></div>
+  <label for="edit-title">Title <span class="subtle">(optional)</span></label><input id="edit-title" maxlength="120" placeholder="A short, useful name for this memory">
+  <label for="edit-content">Memory</label><textarea id="edit-content" rows="8" placeholder="One clear idea, decision, or lesson…" required></textarea><div class="field-help"><span>Keep it focused. Previous versions are preserved.</span><span id="char-count"></span></div>
+  <label for="edit-body"><span id="edit-body-label">Details</span> <span class="subtle">(optional)</span></label><textarea id="edit-body" rows="5" maxlength="16000" placeholder="The reasoning, the plan, the evidence. Kept word for word."></textarea>
+  <fieldset id="item-fields" class="item-fields" hidden><legend>Backlog</legend><div class="score-grid">
+    <div><label for="edit-status">Status</label><select id="edit-status"><option value="open">Open</option><option value="active">Active</option><option value="parked">Parked</option><option value="done">Done</option><option value="dropped">Dropped</option></select></div>
+    <div><label for="edit-impact">Impact</label><select id="edit-impact" data-score="impact"></select></div>
+    <div><label for="edit-effort">Effort</label><select id="edit-effort" data-score="effort"></select></div>
+    <div><label for="edit-confidence">Confidence</label><select id="edit-confidence" data-score="confidence"></select></div>
+  </div><p class="field-note">Score 1 (low) to 5 (high). ROI is impact × confidence ÷ effort.</p></fieldset>
+  <details class="metadata-editor"><summary>Metadata fields</summary><p class="subtle">Extra fields kept with this memory, as JSON. Remove a field to delete it.</p><label class="sr-only" for="edit-metadata">Metadata JSON</label><textarea id="edit-metadata" rows="4" spellcheck="false">{}</textarea></details>
+  <p id="editor-error" class="form-error" role="alert"></p><div class="dialog-actions"><button id="cancel-edit" type="button" class="secondary">Cancel</button><button id="save-memory" type="submit" class="primary">Save memory</button></div>
+</form></dialog>
+<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-description"><form method="dialog"><h2 id="confirm-title">Archive this memory?</h2><p id="confirm-description">It will leave the active library. You can still read it in Archive &amp; history.</p><div class="dialog-actions"><button class="secondary" value="cancel">Keep it</button><button id="confirm-action" class="danger" value="confirm">Archive memory</button></div></form></dialog>
+<dialog id="organize" aria-labelledby="organize-title"><form id="organize-form"><div class="dialog-heading"><h2 id="organize-title">New project</h2><button id="close-organize" class="icon-button" type="button" aria-label="Close organizer"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"/></svg></button></div>
+<label for="organize-name">Name</label><input id="organize-name" required maxlength="100" placeholder="For example, Product strategy">
+<div id="project-description"><label for="organize-description">Description <span class="subtle">(optional)</span></label><textarea id="organize-description" rows="3" maxlength="500" placeholder="What belongs in this project?"></textarea><label for="organize-preset">Start with</label><select id="organize-preset"><option value="default">General: rules, decisions, a backlog, progress and notes</option><option value="gtm">Go-to-market: brand rules, a content ledger, claims and outreach</option></select><p class="organize-help">The project starts with these types; you can add more at any time.</p></div>
+<div id="type-settings" hidden><label for="organize-holds">What does this type hold?</label><select id="organize-holds"><option value="note">Notes: found when they are relevant</option><option value="rule">Rules: always in your agents' context</option><option value="item">Backlog: ideas, plans and tasks with a status</option><option value="record">Records: the latest entries shown to agents</option><option value="pointer">Pointers: where a document or skill lives</option></select><p class="organize-help">Rules are limited to 400 characters each so agent context stays compact.</p></div>
+<p id="organize-error" class="form-error" role="alert"></p><div class="dialog-actions"><button id="cancel-organize" type="button" class="secondary">Cancel</button><button id="save-organize" type="submit" class="primary">Create project</button></div></form></dialog>
+<dialog id="agent-key-dialog" aria-labelledby="agent-key-dialog-title"><form id="agent-key-form"><div class="dialog-heading"><div><p class="subtle">Hosted per-agent credential</p><h2 id="agent-key-dialog-title">New agent key</h2></div><button id="close-agent-key" class="icon-button" type="button" aria-label="Close agent key dialog"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"/></svg></button></div>
+<label for="agent-key-handle">Agent handle</label><input id="agent-key-handle" required maxlength="64" placeholder="For example: support-bot, gtm-writer" autocomplete="off"><p class="field-note">Lowercase letters, digits, and hyphens. Recorded on every memory this agent writes.</p>
+<label for="agent-key-project">Default project <span class="subtle">(optional)</span></label><select id="agent-key-project"><option value="">None (agent specifies project)</option></select>
+<label for="agent-key-niche">Default department <span class="subtle">(optional)</span></label><input id="agent-key-niche" list="agent-key-niches" maxlength="256" placeholder="For example: support or gtm/reddit" autocomplete="off"><datalist id="agent-key-niches"></datalist><p id="agent-key-niche-note" class="field-note">Scopes context() and remember() on the project by default. Auto-created on first write; pass niche="/" to override.</p>
+<p id="agent-key-error" class="form-error" role="alert"></p><div class="dialog-actions"><button id="cancel-agent-key" type="button" class="secondary">Cancel</button><button id="save-agent-key" type="submit" class="primary">Create key</button></div></form></dialog>
+<dialog id="account-dialog" aria-labelledby="account-dialog-title">
+  <div class="dialog-heading"><div><p class="subtle">Workspace account</p><h2 id="account-dialog-title">Account &amp; data</h2></div><button id="close-account" class="icon-button" type="button" aria-label="Close account dialog"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"/></svg></button></div>
+  <p class="subtle" id="acct-email-row">Signed in as <strong id="acct-email"></strong></p>
+  <div class="usage-grid" id="acct-usage">
+    <div class="usage-cell"><span class="subtle">Projects</span><strong id="usage-projects">-</strong></div>
+    <div class="usage-cell"><span class="subtle">Live memories</span><strong id="usage-memories">-</strong></div>
+    <div class="usage-cell"><span class="subtle">Agent keys</span><strong id="usage-keys">-</strong></div>
+  </div>
+  <div class="account-export"><p class="field-note">Download a complete portable JSONL archive of all projects and memories in your workspace.</p><a id="export-account" class="secondary" href="/app/api/account/export" download="mayinsa-export.jsonl">Export all memories (.jsonl)</a></div>
+  <details class="danger-zone">
+    <summary>Delete account permanently</summary>
+    <p class="field-note">Permanently deletes your account, projects, memories, board state, handoffs, and agent keys. This cannot be undone.</p>
+    <form id="delete-account-form">
+      <label for="delete-confirm">Type DELETE to confirm</label>
+      <input id="delete-confirm" placeholder="DELETE" autocomplete="off" required>
+      <label for="delete-password">Current password</label>
+      <input id="delete-password" type="password" autocomplete="current-password" required>
+      <p id="account-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button id="cancel-account-delete" type="button" class="secondary">Cancel</button><button id="delete-account-submit" type="submit" class="danger">Delete account permanently</button></div>
+    </form>
+  </details>
+</dialog>
+<noscript><p class="notice">Enable JavaScript to browse and edit your memories.</p></noscript>
+</body></html>
