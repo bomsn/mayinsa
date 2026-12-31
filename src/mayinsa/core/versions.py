@@ -57,9 +57,11 @@ def caller_agent() -> str | None:
 
 
 def echo(row: dict, project: str | None = None) -> str:
-    text = row["content"]
-    short = text if len(text) <= SUMMARY_ECHO else text[:SUMMARY_ECHO - 1] + "\u2026"
-    return f"{refs.render(row['item_no'], project)}: {short}"
+    return f"{refs.render(row['item_no'], project)}: {_short(row['content'])}"
+
+
+def _short(text: str) -> str:
+    return text if len(text) <= SUMMARY_ECHO else text[:SUMMARY_ECHO - 1] + "\u2026"
 
 
 def write_notes(*notes: str | WriteNote | None) -> list[WriteNote]:
@@ -107,6 +109,21 @@ def title_note(status: str | None, content: str, title: str | None,
     return WriteNote(code="no_title", text=(
         f"{lost}: add one with update(item, project, title=<the whole point as a sentence of at "
         f"most {hygiene.TITLE_MAX_CHARS} characters>)"))
+
+
+def text_stays_note(kind: str, version: dict, replaced: dict) -> WriteNote | None:
+    """A rule given a new title or new words of the person's, and no new text. An app that means
+    to change the rule believes it did, while every other one goes on following the text. One
+    that adds what a save asked for (``title_note``, ``words_note``) means no change."""
+    if kind != "rule" or version["status"] == "retired" or writer.current().is_owner:
+        return None
+    asked = {"title": title_note(replaced["status"], replaced["content"], replaced["title"]),
+             "said": not replaced["said"]}
+    if not any(version[c] and version[c] != replaced[c] and not asked[c] for c in asked):
+        return None
+    return WriteNote(code="text_stays", text=(
+        f'the rule itself was not changed. It still says "{_short(version["content"])}". If '
+        "that no longer holds, change it with update(item, project, content=<what holds now>)"))
 
 
 def words_note(kind: str, version: dict, replaced: dict | None) -> WriteNote | None:

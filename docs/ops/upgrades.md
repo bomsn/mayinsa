@@ -66,7 +66,8 @@ def verify(ctx):         # raise when the result is not what it should be
 
 - `ONE_WAY = True`: the previous release can't work with the result. The step waits until that
   release is stopped, and `--rollback` is refused from then on.
-- `REPAIRS_EXPORTS = False`: the step changes nothing an export carries. Without it, a file from a
+- `REPAIRS_EXPORTS = False`: the step changes nothing an export carries, or makes the same change
+  to a file on its way in (`on_import`, called in `core/transfer_in.py`). Without it, a file from a
   store that has not had the step is refused on import, so that a repaired mistake can't come back.
 
 The runner does each step in one transaction together with its entry in `fg_deploy_migrations`. A

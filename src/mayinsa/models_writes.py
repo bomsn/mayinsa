@@ -23,7 +23,8 @@ class WriteNote(BaseModel):
     lacked) carries a ``code``, so an interface with its own controls can say it in its
     own words; the text is written for an agent's next call."""
 
-    # 'unkeyed' | 'no_reason' | 'no_title' | 'no_words', or the name of an extension's section
+    # 'unkeyed' | 'no_reason' | 'no_title' | 'no_words' | 'text_stays', or the name of an
+    # extension's section
     code: str | None = None
     text: str
 

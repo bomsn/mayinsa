@@ -35,9 +35,11 @@ def _notes(r: RememberResult, flag: str, *, cli: bool) -> list[str]:
                                  for n in r.notes)]
 
 
-def remembered(r: RememberResult, project: str | None = None, *, cli: bool = False) -> str:
+def remembered(r: RememberResult, project: str | None = None, *, cli: bool = False,
+               among: bool = False) -> str:
     """A write's answer. ``cli``: the follow-ups as commands a person types, not as the
-    tool calls an agent makes (each note says itself by its code)."""
+    tool calls an agent makes (each note says itself by its code). ``among``: one of several,
+    whose answer says at its end what holds for all of them."""
     if r.status.value == "rejected":
         return f"rejected: {r.reason}"
     out = [f"{r.status.value} {r.item}"]
@@ -53,7 +55,7 @@ def remembered(r: RememberResult, project: str | None = None, *, cli: bool = Fal
     out += _notes(r, flag, cli=cli)
     if r.similar:
         out += _similar(r, target, flag, cli=cli)
-    out += [line for section in r.sections for line in section.lines]
+    out += [line for section in r.sections if not (among and section.once) for line in section.lines]
     return "\n".join(out)
 
 
@@ -64,6 +66,8 @@ def remembered_many(results: list[RememberResult], project: str | None = None) -
     head = f"{len(results)} entries: " + ", ".join(f"{n} {s}" for s, n in counts.items())
     lines = [head]
     for i, r in enumerate(results, 1):
-        body = remembered(r, project).replace("\n", "\n   ")
+        body = remembered(r, project, among=True).replace("\n", "\n   ")
         lines.append(f"{i}. {body}")
-    return "\n".join(lines)
+    for_all = (line for r in results for section in r.sections if section.once
+               for line in section.lines)
+    return "\n".join([*lines, *dict.fromkeys(for_all)])

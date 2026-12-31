@@ -4,4 +4,4 @@ Interfaces (MCP, HTTP, CLI) are thin shells over one shared core in ``core``.
 No LLM is used anywhere in the read or write path — all intelligence is structural.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"

@@ -99,6 +99,26 @@ def test_a_title_alone_is_a_change_and_an_empty_one_takes_it_off(p):
     assert sorted(told, key=str) == ["None", "None", "Refund window"] or told.count(None) == 2
 
 
+def test_an_app_that_changes_only_the_title_hears_what_the_rule_still_says(p):
+    """It takes the new title for the change; every other app goes on following the text."""
+    rule = _save(p, "Use American spelling.", said="color, please")
+    for change in ({"title": "Write colour, the British way"}, {"said": "write colour"}):
+        done = _update(p, rule.item, **change)
+        [note] = [n.text for n in done.notes if n.code == "text_stays"]
+        assert 'It still says "Use American spelling.".' in note and "content=" in note
+    for change in ({"content": "Use British spelling."}, {"title": ""}, {"metadata": {"by": "Emma"}}):
+        assert "text_stays" not in [n.code for n in _update(p, rule.item, **change).notes]
+    fact = _save(p, "Two offices use American spelling.", type="finding")
+    assert _update(p, fact.item, title="Two offices").notes == []
+
+
+def test_adding_what_a_save_asked_for_is_no_change_of_the_rule(p):
+    rule = _save(p)
+    assert {"no_title", "no_words"} <= {n.code for n in rule.notes}
+    for asked in ({"title": "Refunds go back to the card"}, {"said": "money back, never credit"}):
+        assert "text_stays" not in [n.code for n in _update(p, rule.item, **asked).notes]
+
+
 def test_an_app_never_renames_a_rule_the_user_set(p):
     """A title stands in for the rule: renaming it could make a rule read as its opposite."""
     rule = _save(p, title="Refunds go back to the card")

@@ -21,8 +21,9 @@ A module that removes or renames what the previous release still reads says
 it; the step waits until it is stopped, and from then on there is no way back.
 
 An import refuses a file from a store that had not run every step, so a repaired mistake
-can't come back that way. A step that changes nothing an export carries says
-``REPAIRS_EXPORTS = False``: backups made before it stay importable.
+can't come back that way. A step that changes nothing an export carries, or that repairs a
+file on its way in (``on_import``), says ``REPAIRS_EXPORTS = False``: backups made before it
+stay importable.
 
 What belongs here, and not in the schema stage:
   - backfills that read the data the new code writes (the old build keeps writing the

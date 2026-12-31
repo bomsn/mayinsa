@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .. import extensions, names
+from ..migrations.post_deploy import m2026_12_31_notes_saved_as_rules as saved_as_rules
 from ..store import Row
 from . import kinds, refs
 from .errors import InvalidInput
@@ -108,6 +109,8 @@ def parse(lines: Iterable[str], *, leave_out: bool = False) -> Parsed:
                            f"({left_out}); nothing was imported. Import it where that is kept, "
                            "or bring in everything else without it (--leave-out)")
     for p in file.projects.values():
+        if saved_as_rules.ID not in file.header["data_steps"]:
+            saved_as_rules.on_import(p.types, p.versions)
         check_project(p)
     return Parsed(header=file.header, projects=file.projects, left_out=left_out)
 

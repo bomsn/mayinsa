@@ -244,6 +244,28 @@ def test_a_type_created_by_a_write_takes_its_preset_definition(new_slug):
     assert _types(new_slug)["hunches"]["kind"] == "note"
 
 
+def test_what_is_saved_as_a_rule_is_in_force_like_any_other(new_slug):
+    """An app that has not read the types of a project says "rule". Filed as a note, it would
+    never reach anybody as one."""
+    service.create_project(new_slug)
+    said = dict(project=new_slug, niche=None, type="rule", origin="user",
+                content="Contracts are signed on paper.")
+    with pytest.raises(NotFound, match="a rule is saved here as 'decision' or 'preference'"):
+        service.remember(**said)
+    saved = service.remember(**said, create_missing=True)
+    assert _types(new_slug)["rule"]["kind"] == "rule"
+    assert [r.item for r in service.context(new_slug).pinned] == [saved.item]
+
+
+def test_a_type_named_after_a_kind_is_of_that_kind(new_slug):
+    service.create_project(new_slug)
+    for word in ("record", "item", "note"):
+        service.remember(project=new_slug, niche=None, type=word, create_missing=True,
+                         content=f"The first {word} of the shop.")
+    assert {w: _types(new_slug)[w]["kind"] for w in ("record", "item", "note")} == {
+        "record": "record", "item": "item", "note": "note"}
+
+
 
 def test_a_post_is_one_entry_in_any_project_however_often_it_is_saved(new_slug):
     """A repost of the same claim on a new date is its own entry, a replay is one."""

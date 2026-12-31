@@ -279,6 +279,7 @@ class _Edit:
         result = RememberResult(status=WriteStatus.updated, id=made["id"], item=self.ref,
                                 superseded_id=old["id"], followed_to=self.target.followed_to)
         if not said_anew:
+            result.notes = versions.write_notes(versions.text_stays_note(kind, new, old))
             return result
         now = {**old, **new, "origin": origin}
         result.notes = versions.write_notes(*versions.advice(self.trow, now, old))

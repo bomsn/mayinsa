@@ -177,6 +177,7 @@ class Section(BaseModel):
     omitted: int = 0  # how many more there are
     lines: list[str] = Field(default_factory=list, exclude=True)  # its heading first
     hint: str | None = None  # one line among the notes
+    once: bool = False  # as true of a whole call as of one save in it: a batch hears it once
 
 
 class ContextPack(BaseModel):

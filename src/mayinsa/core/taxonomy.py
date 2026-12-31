@@ -124,7 +124,8 @@ def ensure_type_named(tx: WriteTx, project_row: dict, slug: str) -> dict:
     defines gets that definition (the project's own preset first, then the default, then
     any other), so an 'idea' saved into a project that lacks the type is a backlog item
     with a status and scores, and a 'content-ledger' entry keeps the ledger's dedup keys
-    anywhere; any other name becomes a note type."""
+    anywhere. One named after a kind is of that kind: what an app saves as a "rule" is in
+    force like any other. Any other name becomes a note type."""
     row = tx.type(project_row["id"], slugify(slug))
     if row:
         return row
@@ -134,7 +135,8 @@ def ensure_type_named(tx: WriteTx, project_row: dict, slug: str) -> dict:
         match = next((t for t in (preset.types if preset else ()) if t.slug == slugify(slug)), None)
         if match:
             return ensure_type_def(tx, project_row["id"], match)
-    return ensure_type_row(tx, project_row["id"], slug)
+    kind = kinds_.meant(slugify(slug))
+    return ensure_type_row(tx, project_row["id"], slug, kind=kind if kind in kinds_.KINDS else None)
 
 
 def type_to_write(tx: WriteTx, project_row: dict, slug: str, *, create: bool) -> dict:
@@ -244,7 +246,11 @@ def _did_you_mean(name: str, names: list[str]) -> str:
 def require_type_row(tx: ReadTx, project_id: str, slug: str) -> dict:
     row = tx.type(project_id, slugify(slug))
     if not row:
-        hint = _did_you_mean(slugify(slug), sorted(_type_slugs(tx, project_id)))
+        rows = tx.type_rows(project_id)
+        kind = kinds_.meant(slugify(slug))
+        of_kind = sorted(r["slug"] for r in rows if r["kind"] == kind)
+        hint = (f"; a {kinds_.said(kind)} is saved here as {' or '.join(map(repr, of_kind))}"
+                if of_kind else _did_you_mean(slugify(slug), sorted(r["slug"] for r in rows)))
         raise NotFound(f"type {slug!r} does not exist in this project{hint}")
     return row
 
