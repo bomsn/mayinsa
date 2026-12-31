@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Env / secrets — NEVER commit real creds
+.env
+.env.local
+*.env.local
+.deploy.env
+
+# Deploy-time DB backups
+backups/
+
+# ML model cache (opt-in embedder)
+.cache/
+models/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

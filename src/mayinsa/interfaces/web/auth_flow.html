@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4a0d22">
+<title>{{page_title}} · {{product}}</title><link rel="icon" type="image/svg+xml" href="/assets/mark.svg"><link rel="stylesheet" href="/assets/sign-in.css"><script src="/assets/sign-in.js" defer></script><script src="/assets/busy.js" defer></script></head>
+<body>
+<aside class="story" aria-label="About {{product}}">
+  <a class="brand" href="{{brand_url}}"><img src="/assets/mark.svg" alt=""> {{product}}</a>
+  <h1>Say it once. <span>It stays said.</span></h1>
+  <svg class="shore tall" viewBox="0 0 70 1000" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M34 0C52 90 8 150 14 250S64 390 50 520 4 700 22 800s40 130 24 200"/><path class="line" d="M34 0C52 90 8 150 14 250S64 390 50 520 4 700 22 800s40 130 24 200"/><path class="land" d="M70 0H34C52 90 8 150 14 250S64 390 50 520 4 700 22 800s40 130 24 200H70Z"/></svg>
+  <svg class="shore wide" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M0 40C120 16 220 14 330 30S560 52 680 32 920 10 1010 26s140 20 190 8"/><path class="line" d="M0 40C120 16 220 14 330 30S560 52 680 32 920 10 1010 26s140 20 190 8"/><path class="land" d="M0 60V40C120 16 220 14 330 30S560 52 680 32 920 10 1010 26s140 20 190 8V60Z"/></svg>
+</aside>
+<main><div class="box">
+  <img class="art" src="/assets/{{art}}.webp" alt="">
+  <h2>{{heading}}</h2><p class="subtitle">{{subtitle}}<span {{subtitle_email_hidden}}> <!--email_off-->{{subtitle_email}}<!--/email_off-->{{subtitle_after}}</span></p>
+  <p class="notice" role="status">{{notice}}</p>
+  <p class="error" role="alert">{{error}}</p>
+  <form method="post" action="{{form_action}}" {{form_hidden}}>
+    <input type="hidden" name="csrf" value="{{nonce}}">
+    <input type="hidden" name="token" value="{{token_val}}">
+    <div {{email_hidden}}><label for="flow-email">Email address</label><input id="flow-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" value="{{email_val}}" {{email_autofocus}} {{email_required}} {{email_disabled}}></div>
+    <div {{pw_hidden}}><label for="flow-password">{{pw_label}}</label><span class="secret"><input id="flow-password" name="password" type="password" autocomplete="{{pw_auto}}" {{pw_autofocus}} {{pw_attrs}} {{pw_required}} {{pw_disabled}}><button type="button" class="show" hidden>Show</button></span></div>
+    <button type="submit" data-busy="One moment&hellip;">{{button}}</button>
+  </form>
+  <p class="aux" {{forgot_aux_hidden}}><a href="/forgot-password">{{forgot_text}}</a></p>
+  <p class="aux" {{resend_hidden}}><a href="/resend-verification">Send the confirmation link again</a></p>
+  <p class="switch" {{back_hidden}}><a href="/login">Back to sign in</a></p>
+</div></main>
+</body></html>

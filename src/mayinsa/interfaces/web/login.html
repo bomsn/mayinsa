@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4a0d22">
+<title>{{page_title}} · {{product}}</title><link rel="icon" type="image/svg+xml" href="/assets/mark.svg"><link rel="stylesheet" href="/assets/sign-in.css"><script src="/assets/sign-in.js" defer></script><script src="/assets/busy.js" defer></script></head>
+<body>
+<aside class="story" aria-label="About {{product}}">
+  <a class="brand" href="{{brand_url}}"><img src="/assets/mark.svg" alt=""> {{product}}</a>
+  <h1>Say it once. <span>It stays said.</span></h1>
+  <svg class="shore tall" viewBox="0 0 70 1000" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M34 0C52 90 8 150 14 250S64 390 50 520 4 700 22 800s40 130 24 200"/><path class="line" d="M34 0C52 90 8 150 14 250S64 390 50 520 4 700 22 800s40 130 24 200"/><path class="land" d="M70 0H34C52 90 8 150 14 250S64 390 50 520 4 700 22 800s40 130 24 200H70Z"/></svg>
+  <svg class="shore wide" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M0 40C120 16 220 14 330 30S560 52 680 32 920 10 1010 26s140 20 190 8"/><path class="line" d="M0 40C120 16 220 14 330 30S560 52 680 32 920 10 1010 26s140 20 190 8"/><path class="land" d="M0 60V40C120 16 220 14 330 30S560 52 680 32 920 10 1010 26s140 20 190 8V60Z"/></svg>
+</aside>
+<main><div class="box">
+  <h2>{{heading}}</h2><p class="subtitle">{{subtitle}}</p>
+  <p class="notice" role="status">{{notice}}</p>
+  <p class="error" role="alert">{{error}}</p>
+  <p class="aux" {{resend_hidden}}><a href="/resend-verification">Send the confirmation link again</a></p>
+  <form method="post" action="{{form_action}}">
+    <input type="hidden" name="csrf" value="{{nonce}}"><input type="hidden" name="mode" value="{{mode}}">
+    <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" value="{{email_val}}" required autofocus>
+    <label for="password">Password</label><span class="secret"><input id="password" name="password" type="password" autocomplete="{{pw_auto}}" {{pw_attrs}} required><button type="button" class="show" hidden>Show</button></span>
+    <p class="hint" {{pw_hint_hidden}}>{{pw_hint}}</p>
+    <button type="submit" data-busy="One moment&hellip;">{{button}}</button>
+  </form>
+  <p class="aux" {{forgot_hidden}}><a href="/forgot-password">Forgot password?</a></p>
+  <p class="switch"><a href="{{switch_url}}">{{switch_text}}</a></p>
+</div></main>
+</body></html>

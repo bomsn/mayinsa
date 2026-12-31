@@ -1,0 +1,197 @@
+# Local-first, prod-identical. `docker compose up` brings the whole stack online:
+# Postgres (pgvector-capable image) + the API/MCP server. The same compose deploys
+# to a server with env swaps. Redis is optional and off by default.
+#
+# The bundled Postgres's role, database, password and volume come from DB_USER,
+# DB_NAME, DB_PASSWORD and DB_VOLUME (default mayinsa). They name existing state:
+# deploy.sh pins a server's current ones in .env, because a volume or role under a new
+# name is a new, EMPTY database, never a renamed one.
+
+# The app runs in two copies on a server, `app` and `app-green`, so a new release can start
+# and be checked beside the live one (deploy/release.sh). Everywhere else there is `app` alone.
+x-app: &app
+  build:
+    context: .
+    args:
+      WITH_EMBEDDINGS: ${WITH_EMBEDDINGS:-0}
+      EMBED_MODEL: ${EMBED_MODEL:-BAAI/bge-small-en-v1.5}
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+  # Load the whole .env into the container so ANY setting (incl. new ones) reaches the
+  # app without enumerating each below. The explicit `environment:` overrides win over
+  # these (they set the compose-network defaults).
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    # Prod-critical values come from the host .env via ${VAR} substitution, with
+    # local-dev defaults. On the server, .env sets DOMAIN + API_TOKEN, so the
+    # fail-closed boot guard engages (a hardcoded localhost would silently disable it).
+    # The bundled Postgres's defaults; with DB_USER/DB_NAME/DB_PASSWORD set, set this too.
+    DATABASE_URL: ${DATABASE_URL:-postgresql://mayinsa:mayinsa@db:5432/mayinsa}
+    HOST: 0.0.0.0
+    PORT: "8080"
+    DOMAIN: ${DOMAIN:-localhost}
+    API_TOKEN: ${API_TOKEN:-}
+    RELEVANCE_BACKEND: ${RELEVANCE_BACKEND:-pg_text}
+    EMBEDDINGS: ${EMBEDDINGS:-off}
+    REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-120}
+    IP_RATE_LIMIT_PER_MIN: ${IP_RATE_LIMIT_PER_MIN:-60}
+    PERSON_RATE_LIMIT_PER_MIN: ${PERSON_RATE_LIMIT_PER_MIN:-600}
+    UVICORN_WORKERS: ${UVICORN_WORKERS:-1}
+    # Fewer processes to begin with, while the previous release still runs beside this one.
+    START_WORKERS: ${START_WORKERS:-}
+    LOG_FORMAT: ${LOG_FORMAT:-json}
+    ALLOW_HARD_DELETE: ${ALLOW_HARD_DELETE:-true}
+    # In .env for deploy.sh alone. The app faces the public and must not hold them.
+    CLOUDFLARE_BACKUP_ACCESS_KEY_ID: ""
+    CLOUDFLARE_BACKUP_SECRET_ACCESS_KEY: ""
+    BACKUP_KEY: ""
+  # Whatever a program puts aside stays in memory and is never on the disk.
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+    - /var/tmp:size=64m,mode=1777
+  restart: unless-stopped
+  # Longer than the 25 seconds the app gives running requests to finish.
+  stop_grace_period: 30s
+  healthcheck:
+    test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health || exit 1"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 20s
+  deploy:
+    resources:
+      limits:
+        cpus: "${APP_CPUS:-1.0}"
+        memory: ${APP_MEMORY:-512M}
+
+x-worker: &worker
+  image: ${IMAGE_WORKER:-mayinsa:local}
+  build:
+    context: .
+    args:
+      WITH_EMBEDDINGS: ${WITH_EMBEDDINGS:-0}
+      EMBED_MODEL: ${EMBED_MODEL:-BAAI/bge-small-en-v1.5}
+  depends_on:
+    db:
+      condition: service_healthy
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: ${DATABASE_URL:-postgresql://mayinsa:mayinsa@db:5432/mayinsa}
+    LOG_FORMAT: ${LOG_FORMAT:-json}
+    CLOUDFLARE_BACKUP_ACCESS_KEY_ID: ""
+    CLOUDFLARE_BACKUP_SECRET_ACCESS_KEY: ""
+    BACKUP_KEY: ""
+  # The image asks /health over HTTP, and a worker serves none: it would stand there as
+  # unhealthy for good. Its process is what counts, and `restart` looks after that.
+  healthcheck:
+    disable: true
+  restart: unless-stopped
+
+services:
+  db:
+    image: ${DB_IMAGE:-pgvector/pgvector:pg16}  # deploy.sh pins the exact build
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=${PG_SHARED_BUFFERS:-256MB}"
+      - "-c"
+      - "work_mem=${PG_WORK_MEM:-8MB}"
+      - "-c"
+      - "effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-768MB}"
+      - "-c"
+      - "max_connections=${PG_MAX_CONNECTIONS:-100}"
+      # On a server deploy.sh switches this on (deploy/backup.sh): each finished piece of the
+      # database's log is copied out, so a restore can reach any minute and not only last night.
+      - "-c"
+      - "archive_mode=${PG_LOG_COPY:-off}"
+      - "-c"
+      - "archive_timeout=${PG_LOG_SECONDS:-0}"
+      - "-c"
+      - "archive_command=if test -f /var/backups/log/%f.gz; then gunzip -c /var/backups/log/%f.gz | cmp -s - %p; else gzip -c %p > /var/backups/log/%f.tmp && sync /var/backups/log/%f.tmp && mv /var/backups/log/%f.tmp /var/backups/log/%f.gz; fi"
+    environment:
+      POSTGRES_USER: ${DB_USER:-mayinsa}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-mayinsa}
+      POSTGRES_DB: ${DB_NAME:-mayinsa}
+    ports:
+      # Loopback only — never expose Postgres publicly. Local tooling/migrations
+      # reach it at 127.0.0.1:5433; the app reaches it over the compose network.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ${PG_LOG_DIR:-pglog}:/var/backups/log
+    # Without this the DB is the ONE service that never comes back: if the kernel OOM-kills
+    # Postgres on a small server, it stays dead while `app` restart-loops
+    # forever on "failed to resolve host 'db'" — a total outage until someone notices by hand.
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 96M
+
+  app:
+    <<: *app
+    image: ${IMAGE_BLUE:-mayinsa:local}
+    ports:
+      # Loopback only — nginx (public) proxies to it. Never bind 0.0.0.0 on a server.
+      - "127.0.0.1:8080:8080"
+
+  app-green:
+    <<: *app
+    profiles: ["green"]
+    image: ${IMAGE_GREEN:-mayinsa:local}
+    ports:
+      - "127.0.0.1:${GREEN_PORT:-8081}:8080"
+
+  # Ages superseded/forgotten rows out of the active tier (daily). Lightweight.
+  compactor:
+    <<: *worker
+    command: ["compactor"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+
+  # Finding by meaning (README.md): works out the vectors of what was saved.
+  embed-worker:
+    <<: *worker
+    profiles: ["meaning"]
+    command: ["embed-worker"]
+    # The app makes the tables this one fills.
+    depends_on:
+      app:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+
+volumes:
+  pglog: # stays empty unless PG_LOG_COPY is on
+  pgdata:
+    name: ${DB_VOLUME:-mayinsa_pgdata}
